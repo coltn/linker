@@ -7,12 +7,16 @@
 
 
 int main(int argc, char** argv) {
-    if (argc < 1) {
+    if (argc < 2) {
         // TODO
         printf("HELP MENU\n");
         return 0;
     }
-    if (arv[2] == NULL) {
+    if (argv[2] == NULL) {
         printf("Couldn't take in the arguments\n");
     }
+    
+    printf("%s", argv[2]);
+
+    return 0;
 }
