@@ -3,6 +3,7 @@
 #include <string.h>
 
 
+// temp
 const char *FILEPATH_OUT = "links.md"; 
 
 
@@ -29,8 +30,14 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    for (char **arg = argv + 1; *arg; arg ++) {
-        fputs(*arg, mdFile);
+    for (int arg = 1; arg < argc; arg ++) {
+        if (argv[arg][0] == '-') {
+            // skip current, and following arg
+            arg ++;
+            continue;
+        }
+
+        fputs(argv[arg], mdFile);
         fputs("\n", mdFile);
     }
 
