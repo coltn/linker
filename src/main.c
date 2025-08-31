@@ -6,6 +6,25 @@
 // temp
 const char *FILEPATH_OUT = "links.md"; 
 
+// flags
+typedef struct CommandFlags {
+    link_importance_t rank;
+    entry_type_t type;
+    char *link;
+    char *output_path;
+} command_flags_t
+
+typedef enum EntryType {
+    LINK,
+    ARTICLE,
+} entry_type_t
+
+typedef enum LinkImportance {
+    LOW,
+    MED,
+    HIGH,
+} link_importance_t
+
 
 
 int main(int argc, char** argv) {
