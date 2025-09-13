@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,18 +69,15 @@ int main(int argc, char** argv) {
 
     for (int i = 1; i < argc; i ++) {
 
-        FILE *mdFile = fopen(flags.output_path, "a");
-        if (!mdFile) {
-            fprintf(stderr, "could not open file at %s\n", flags.output_path);
-            free(flags.output_path);
-            return 1;
-        }
+        bool skip_next = false;
+
 
         if (argv[i][0] == '-') {
-        switch (argv[i][1]) {
-            case 'P':
-                    printf("\ndebug: found -P\n");
-                    int size = strlen(argv[i + 1]) + 1;
+            int size = strlen(argv[i + 1]) + 1;
+
+            switch (argv[i][1]) {
+                case 'P':
+                    printf("\ndebug: found -P\n"); // debug
                     flags.output_path = (char*)realloc(flags.output_path, sizeof(char) * size);
                     if (!flags.output_path) {
                         fprintf(stderr, "wasn't able to realloc flags.output_path for: %s\n", argv[i + 1]);
@@ -88,21 +86,57 @@ int main(int argc, char** argv) {
                     }
                     strcpy(flags.output_path, argv[i + 1]);
                     printf("%s\n", FILEPATH_OUT);
+                    skip_next = true;
                     
                     break;
+                case 'L':
+                    printf("\ndebug: found -L\n"); // debug
+                    if (flags.link != "") {
+                        printf("-L already assigned\n");
+                    }
+
+                    flags.link = (char*)malloc(sizeof(char) * size);
+                    if (!flags.link) {
+                        fprintf(stderr, "couldn't malloc flags.link for: %s\n", argv[i + 1]);
+                        free(flags.output_path);
+                    }
+                    
+                    strcpy(flags.link, argv[i + 1]);
+                    break;
+
                 default:
                     printf("not a valid flag\n");
 
             }
 
-
-            i ++;
+            // skip the next argv if true
+            if (skip_next) {
+                i ++;
+            }
             continue;
         }
 
-        fputs(argv[i], mdFile);
-        fputs("\n", mdFile);
-        fclose(mdFile);
+        FILE *mdFile = fopen(flags.output_path, "a");
+        if (!mdFile) {
+            fprintf(stderr, "could not open file at %s\n", flags.output_path);
+            free(flags.output_path);
+            return 1;
+        }
+
+        if (flags.link != "") {
+            fputs(flags.link, mdFile);
+            fputs("\n", mdFile);
+            fclose(mdFile);
+            break;
+
+        } else { 
+
+            fputs(argv[i], mdFile);
+            fputs("\n", mdFile);
+            fclose(mdFile);
+
+        }
+
     }
 
 
