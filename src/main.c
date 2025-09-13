@@ -72,6 +72,7 @@ int main(int argc, char** argv) {
             int size = strlen(argv[i + 1]) + 1;
 
             switch (argv[i][1]) {
+                // -P == Set filepath
                 case 'P':
                     printf("\ndebug: found -P\n"); // debug
                     flags.output_path = (char*)realloc(flags.output_path, sizeof(char) * size);
@@ -82,9 +83,12 @@ int main(int argc, char** argv) {
                     }
                     strcpy(flags.output_path, argv[i + 1]);
                     printf("%s\n", FILEPATH_OUT);
+
+                    // skip next argv, because it's a file path and shouldn't be added to the file
                     skip_next = true;
-                    
                     break;
+
+                // -L == Set link to save (can only save one)
                 case 'L':
                     printf("\ndebug: found -L\n"); // debug
                     if (flags.link != "") {
@@ -112,6 +116,7 @@ int main(int argc, char** argv) {
             continue;
         }
 
+        // writing to the file--likely will move out of the main loop
         FILE *mdFile = fopen(flags.output_path, "a");
         if (!mdFile) {
             fprintf(stderr, "could not open file at %s\n", flags.output_path);
