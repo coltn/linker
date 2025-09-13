@@ -4,8 +4,6 @@
 #include <string.h>
 
 
-// temp
-char FILEPATH_OUT[100];
 
 // flags
 
@@ -33,8 +31,6 @@ typedef struct CommandFlags {
 
 int main(int argc, char** argv) {
     
-    strcpy(FILEPATH_OUT, "links.md");
-
 
 
     // checking arguments 
