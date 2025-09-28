@@ -22,6 +22,7 @@ typedef struct CommandFlags {
     link_importance_t rank;
     entry_type_t type;
     char *link;
+    char *title;
     char *output_path;
 } command_flags_t;
 

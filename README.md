@@ -6,8 +6,33 @@ Using flags and quick bash scripts to automate the process, and hook into key bi
 The backend should be simple, plaintext is prioritized.
 Links / Notes create a homepage that can be used in your web browser.
 
-TODO
+# TODO
 
 - [ ] Create a simple program that reads from stdin, and formats correctly to stdout
-- [ ] Decide how links will be saved (Markdown, CSV, Sqlite3
+- [x] Decide how links will be saved (Markdown, CSV, Sqlite3
+    - Store as Markdown as originally planned
 - [ ] Figure out how to handle non-url saves
+
+
+# Examples
+
+Markdown layout:
+
+```md
+# Recents
+ - [https://music.coltn.io](my navidrome) | From: 2025-09-15T15:45 | Priority: Low
+
+# 2025-09-15
+
+
+```
+
+- Sections / headers
+    - Could have a recents limit, like last 10 or 15 links saved.
+    - Then maybe save things by priority, or tag, or topic? not sure yet
+- Format
+    - Maybe the program could take your custom title as a flag, if not provided then it could try getting the title using cURL if online and if not, then just use the url as the title.
+ - Flags
+    - maybe `-P` flag should be for "prompt" where a any arguements that were not specified are prompted for--this would be used in a case where a terminal should be spawned to take additional flags/arguements.
+
+
