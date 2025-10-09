@@ -54,6 +54,7 @@ int main(int argc, char** argv) {
         .rank = LOW,
         .type = LINK,
         .link = "",
+        .title = "",
         .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
     };
 
@@ -118,6 +119,7 @@ int main(int argc, char** argv) {
 
 
     }
+
     // outside of loop
     
 
@@ -130,10 +132,23 @@ int main(int argc, char** argv) {
     }
 
     if (strcmp(flags.link, "") != 0) {
+        if (strcmp(flags.title, "") != 0) {
+            fputs(" - [", mdFile);
+            fputs(flags.title, mdFile);
+            fputs("]", mdFile);
+
+        } else {
+            fputs(" - [",mdFile);
+            fputs(flags.link, mdFile);
+            fputs("]", mdFile);
+        }
+        fputs("(", mdFile);
         fputs(flags.link, mdFile);
-        fputs("\n", mdFile);
+        fputs(")", mdFile);
+
     }
 
+    fputs("\n", mdFile);
     fclose(mdFile);
 
 

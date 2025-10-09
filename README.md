@@ -12,6 +12,7 @@ Links / Notes create a homepage that can be used in your web browser.
 - [x] Decide how links will be saved (Markdown, CSV, Sqlite3
     - Store as Markdown as originally planned
 - [ ] Figure out how to handle non-url saves
+- [ ] Create a `free_flag_struct()` func, that will go through the flag struct and free each element--then free the flag struct its self. 
 
 
 # Examples
