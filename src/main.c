@@ -91,7 +91,7 @@ int main(int argc, char** argv) {
                 // -L == Set link to save (can only save one)
                 case 'L':
                     printf("\ndebug: found -L\n"); // debug
-                    if (flags.link != "") {
+                    if (strcmp(flags.link, "") != 0) {
                         printf("-L already assigned\n");
                     }
 
@@ -129,7 +129,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    if (flags.link != "") {
+    if (strcmp(flags.link, "") != 0) {
         fputs(flags.link, mdFile);
         fputs("\n", mdFile);
     }
