@@ -83,7 +83,6 @@ int main(int argc, char** argv) {
                         return 1;
                     }
                     strcpy(flags.output_path, argv[i + 1]);
-                    printf("%s\n", FILEPATH_OUT);
 
                     // skip next argv, because it's a file path and shouldn't be added to the file
                     skip_next = true;
@@ -117,30 +116,25 @@ int main(int argc, char** argv) {
             continue;
         }
 
-        // writing to the file--likely will move out of the main loop
-        FILE *mdFile = fopen(flags.output_path, "a");
-        if (!mdFile) {
-            fprintf(stderr, "could not open file at %s\n", flags.output_path);
-            free(flags.output_path);
-            return 1;
-        }
-
-        if (flags.link != "") {
-            fputs(flags.link, mdFile);
-            fputs("\n", mdFile);
-            fclose(mdFile);
-            break;
-
-        } else { 
-
-            fputs(argv[i], mdFile);
-            fputs("\n", mdFile);
-            fclose(mdFile);
-
-        }
 
     }
+    // outside of loop
+    
 
+    // writing to the file--likely will move out of the main loop
+    FILE *mdFile = fopen(flags.output_path, "a");
+    if (!mdFile) {
+        fprintf(stderr, "could not open file at %s\n", flags.output_path);
+        free(flags.output_path);
+        return 1;
+    }
+
+    if (flags.link != "") {
+        fputs(flags.link, mdFile);
+        fputs("\n", mdFile);
+    }
+
+    fclose(mdFile);
 
 
     free(flags.output_path);
