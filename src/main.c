@@ -185,9 +185,35 @@ bool handle_file(command_flags_t flags) {
 
     const char *tmpFileName = ".tmpfile";
     FILE *tmpFile = fopen(tmpFileName, "w");
-    if(!tmpFile){
+    if(!tmpFile) {
         fprintf(stderr, "could not open tmp file for handle_file()");
         return false;
+    }
+
+    // printf("debug: made it\n");
+
+    int rb_size = 1;
+    char read_buffer[rb_size];
+    char last_read = '\0';
+    while(fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
+
+        // used if rb_size > 1
+        /*
+            for(int i = 0; i < rb_size; i++){
+                printf("%c", read_buffer[i]);
+                if(read_buffer[i] == '#'){
+                    printf("\ndebug: found header!!\n");
+                }
+            }
+        */
+
+        // used if rb_size == 1
+        if(read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
+            printf("\ndebug: found header!!\n");
+        }
+        printf("%c", *read_buffer);
+        last_read = read_buffer[0];
+        
     }
 
     fclose(tmpFile);
