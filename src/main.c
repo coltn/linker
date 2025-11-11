@@ -195,6 +195,8 @@ bool handle_file(command_flags_t flags) {
     int rb_size = 1;
     char read_buffer[rb_size];
     char last_read = '\0';
+    char src_md_header[hs];
+    int src_h_i = 0;
     while(fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
 
         // used if rb_size > 1
@@ -210,8 +212,12 @@ bool handle_file(command_flags_t flags) {
         // used if rb_size == 1
         if(read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
             printf("\ndebug: found header!!\n");
+            src_md_header[src_h_i ++] = read_buffer[0];
+        } else {
+            if(src_md_header[src_h_i] != '\0'){
+                src_md_header[src_h_i ++] = read_buffer[0];
+            }
         }
-        printf("%c", *read_buffer);
         last_read = read_buffer[0];
         
     }
