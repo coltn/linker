@@ -195,32 +195,43 @@ bool handle_file(command_flags_t flags) {
     int rb_size = 1;
     char read_buffer[rb_size];
     char last_read = '\0';
-    char src_md_header[hs];
+    char h_match[hs];
     int src_h_i = 0;
+
+    typedef struct stringMatching {
+        char str[hs];
+        int i;
+        bool match;
+    } str_match_t;
+    
+    str_match_t hm  = {
+        .str = {'\0'},
+        .i = 0,
+        .match = false,
+    };
+
     while(fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
 
-        // used if rb_size > 1
-        /*
-            for(int i = 0; i < rb_size; i++){
-                printf("%c", read_buffer[i]);
-                if(read_buffer[i] == '#'){
-                    printf("\ndebug: found header!!\n");
-                }
-            }
-        */
-
-        // used if rb_size == 1
         if(read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
             printf("\ndebug: found header!!\n");
-            src_md_header[src_h_i ++] = read_buffer[0];
+            h_match[src_h_i ++] = read_buffer[0];
         } else {
-            if(src_md_header[src_h_i] != '\0'){
-                src_md_header[src_h_i ++] = read_buffer[0];
+            if(src_h_i > 0){
+                if(h_match[src_h_i - 1] != '\0'){
+                    if(read_buffer[0] == '\n'){
+                        h_match[src_h_i ++] = '\0'; 
+                    } else {
+                        h_match[src_h_i ++] = read_buffer[0];
+                    }
+                }
             }
         }
+
         last_read = read_buffer[0];
         
     }
+
+    printf("debug, h_match: %s\n", h_match);
 
     fclose(tmpFile);
     fclose(sourceFile);
