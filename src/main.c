@@ -168,9 +168,14 @@ bool handle_file(command_flags_t flags) {
      * handle_file() is to handle finding date markdown header, and writing under currect date
     */
 
+    // hs = headersize
+    int hs = 40;
+    char md_header[hs];
     time_t unix_t = time(NULL);
     struct tm date = *localtime(&unix_t);
-    printf("# %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
+    snprintf(md_header, hs, "# %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
+    printf("debug, test header: %s\n", md_header);
+    printf("debug, test header length: %li\n", strlen(md_header));
 
 
     FILE *sourceFile = fopen(flags.output_path, "r");
