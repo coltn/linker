@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 
 
@@ -28,6 +29,7 @@ typedef struct CommandFlags {
 
 
 bool write_file(command_flags_t flags);
+bool handle_file(command_flags_t flags);
 
 
 
@@ -122,7 +124,7 @@ int main(int argc, char** argv) {
     }
 
     // outside of loop
-    if (!write_file(flags)){
+    if (!handle_file(flags)){
         fprintf(stderr, "Failed to write to file");
     }
 }
@@ -159,4 +161,33 @@ bool write_file(command_flags_t flags) {
     free(flags.output_path);
     return true;
 
+}
+
+bool handle_file(command_flags_t flags) {
+    /*
+     * handle_file() is to handle finding date markdown header, and writing under currect date
+    */
+
+    time_t unix_t = time(NULL);
+    struct tm date = *localtime(&unix_t);
+    printf("# %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
+
+
+    FILE *sourceFile = fopen(flags.output_path, "r");
+    if (!sourceFile) {
+        return write_file(flags);
+    }
+
+    const char *tmpFileName = ".tmpfile";
+    FILE *tmpFile = fopen(tmpFileName, "w");
+    if(!tmpFile){
+        fprintf(stderr, "could not open tmp file for handle_file()");
+        return false;
+    }
+
+    fclose(tmpFile);
+    fclose(sourceFile);
+    remove(tmpFileName);
+
+    return true;
 }
