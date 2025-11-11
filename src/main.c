@@ -27,6 +27,7 @@ typedef struct CommandFlags {
 } command_flags_t;
 
 
+bool write_file(command_flags_t flags);
 
 
 
@@ -121,14 +122,17 @@ int main(int argc, char** argv) {
     }
 
     // outside of loop
-    
+    if (!write_file(flags)){
+        fprintf(stderr, "Failed to write to file");
+    }
+}
 
-    // writing to the file--likely will move out of the main loop
+bool write_file(command_flags_t flags) {
     FILE *mdFile = fopen(flags.output_path, "a");
     if (!mdFile) {
         fprintf(stderr, "could not open file at %s\n", flags.output_path);
         free(flags.output_path);
-        return 1;
+        return false;
     }
 
     if (strcmp(flags.link, "") != 0) {
@@ -153,5 +157,6 @@ int main(int argc, char** argv) {
 
 
     free(flags.output_path);
-    return 0;
+    return true;
+
 }

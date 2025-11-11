@@ -1,2 +1,3 @@
+!.gitignore
 bin/
-links.md
+tests/
