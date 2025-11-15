@@ -191,36 +191,41 @@ bool handle_file(command_flags_t flags) {
 
     // printf("debug: made it\n");
 
-    int rb_size = 1;
-    char read_buffer[rb_size];
-    char last_read = '\0';
+    int rb_size = 100;
+    char buffer[rb_size];
+    char last_read = '\n';
 
     char header_found[HEADER_SIZE];
     int length = 0; 
 
 
-    while (fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
+    while (fgets(buffer, sizeof(buffer), sourceFile)) {
 
-        if (read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
+        if (last_read != '\n') goto Set_last_read;
+        if (buffer[0] == '#'){
             printf("\ndebug: found header!!\n");
-            header_found[length ++] = read_buffer[0];
+            header_found[length ++] = buffer[0];
         } else {
             if (length > 0){
                 if (header_found[length - 1] != '\0'){
-                    if (read_buffer[0] == '\n'){
+                    if (buffer[0] == '\n'){
                         header_found[length ++] = '\0'; 
                     } else {
-                        header_found[length ++] = read_buffer[0];
+                        header_found[length ++] = buffer[0];
                     }
                 }
             }
         }
 
-        last_read = read_buffer[0];
+        // save last char of current buffer to reference in the next read
+        Set_last_read:
+            last_read = buffer[strlen(buffer) - 1];
+            printf("debug: goto was used!!\n");   
+
         
     }
 
-    printf("debug, header_found: %s\n", h_match);
+    printf("debug, header_found: %s\n", buffer);
 
     fclose(tmpFile);
     fclose(sourceFile);
