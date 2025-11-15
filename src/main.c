@@ -4,6 +4,7 @@
 #include <string.h>
 #include <time.h>
 
+#define HEADER_SIZE 40
 
 
 // flags
@@ -168,12 +169,10 @@ bool handle_file(command_flags_t flags) {
      * handle_file() is to handle finding date markdown header, and writing under currect date
     */
 
-    // hs = headersize
-    int hs = 40;
-    char md_header[hs];
+    char md_header[HEADER_SIZE];
     time_t unix_t = time(NULL);
     struct tm date = *localtime(&unix_t);
-    snprintf(md_header, hs, "# %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
+    snprintf(md_header, HEADER_SIZE, "# %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
     printf("debug, test header: %s\n", md_header);
     printf("debug, test header length: %li\n", strlen(md_header));
 
@@ -185,7 +184,7 @@ bool handle_file(command_flags_t flags) {
 
     const char *tmpFileName = ".tmpfile";
     FILE *tmpFile = fopen(tmpFileName, "w");
-    if(!tmpFile) {
+    if (!tmpFile) {
         fprintf(stderr, "could not open tmp file for handle_file()");
         return false;
     }
@@ -195,30 +194,30 @@ bool handle_file(command_flags_t flags) {
     int rb_size = 1;
     char read_buffer[rb_size];
     char last_read = '\0';
-    char h_match[hs];
+    char h_match[HEADER_SIZE];
     int src_h_i = 0;
 
-    typedef struct stringMatching {
-        char str[hs];
+    typedef struct {
+        char header[HEADER_SIZE];
         int i;
         bool match;
     } str_match_t;
     
     str_match_t hm  = {
-        .str = {'\0'},
+        .header = "testing 123",
         .i = 0,
         .match = false,
     };
 
-    while(fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
+    while (fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
 
-        if(read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
+        if (read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
             printf("\ndebug: found header!!\n");
             h_match[src_h_i ++] = read_buffer[0];
         } else {
-            if(src_h_i > 0){
-                if(h_match[src_h_i - 1] != '\0'){
-                    if(read_buffer[0] == '\n'){
+            if (src_h_i > 0){
+                if (h_match[src_h_i - 1] != '\0'){
+                    if (read_buffer[0] == '\n'){
                         h_match[src_h_i ++] = '\0'; 
                     } else {
                         h_match[src_h_i ++] = read_buffer[0];
