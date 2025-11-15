@@ -194,33 +194,23 @@ bool handle_file(command_flags_t flags) {
     int rb_size = 1;
     char read_buffer[rb_size];
     char last_read = '\0';
-    char h_match[HEADER_SIZE];
-    int src_h_i = 0;
 
-    typedef struct {
-        char header[HEADER_SIZE];
-        int i;
-        bool match;
-    } str_match_t;
-    
-    str_match_t hm  = {
-        .header = "testing 123",
-        .i = 0,
-        .match = false,
-    };
+    char header_found[HEADER_SIZE];
+    int length = 0; 
+
 
     while (fread(read_buffer, sizeof(char), rb_size, sourceFile) != 0) {
 
         if (read_buffer[0] == '#' && (last_read == '\0' || last_read == '\n')){
             printf("\ndebug: found header!!\n");
-            h_match[src_h_i ++] = read_buffer[0];
+            header_found[length ++] = read_buffer[0];
         } else {
-            if (src_h_i > 0){
-                if (h_match[src_h_i - 1] != '\0'){
+            if (length > 0){
+                if (header_found[length - 1] != '\0'){
                     if (read_buffer[0] == '\n'){
-                        h_match[src_h_i ++] = '\0'; 
+                        header_found[length ++] = '\0'; 
                     } else {
-                        h_match[src_h_i ++] = read_buffer[0];
+                        header_found[length ++] = read_buffer[0];
                     }
                 }
             }
@@ -230,7 +220,7 @@ bool handle_file(command_flags_t flags) {
         
     }
 
-    printf("debug, h_match: %s\n", h_match);
+    printf("debug, header_found: %s\n", h_match);
 
     fclose(tmpFile);
     fclose(sourceFile);
