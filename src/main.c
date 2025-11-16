@@ -138,7 +138,7 @@ int main(int argc, char** argv)
     }
 
     // outside of loop
-    if (!writeFlagFile(flags))
+    if (!handleFlagFile(flags))
     {
         fprintf(stderr, "Failed to write to file");
     }
@@ -183,9 +183,9 @@ bool handleFlagFile(command_flags_t flags)
         return writeFlagFile(flags);
     }
 
-    const char *tmpFileName = ".tmpfile";
-    FILE *tmpFile = fopen(tmpFileName, "w");
-    if (!tmpFile) 
+    const char *tmp_file_path = ".tmpfile";
+    FILE *tmp_file = fopen(tmp_file_path, "w");
+    if (!tmp_file) 
     {
         fprintf(stderr, "could not open tmp file for handleFlagFile()");
         return false;
@@ -196,20 +196,27 @@ bool handleFlagFile(command_flags_t flags)
     const int BUF_SIZE= 100;
     char buffer[BUF_SIZE];
 
-    while (fgets(buffer, sizeof(buffer), sourceFile)) {
+    while (fgets(buffer, sizeof(buffer), sourceFile))
+    {
 
         if (strcmp(buffer, md_header) == 0)
         {
             printf("\ndebug: found header!!\n");
+            fputs(buffer, tmp_file);
+            writeLinkToFile(&flags, tmp_file);
         } 
+        else
+        {
+            fputs(buffer, tmp_file);
+        }
 
     }
 
     printf("debug, header_found: %s\n", buffer);
 
-    fclose(tmpFile);
+    fclose(tmp_file);
     fclose(sourceFile);
-    // remove(tmpFileName);
+    // remove(tmp_fileName);
 
     return true;
 }
