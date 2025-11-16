@@ -32,8 +32,8 @@ typedef struct CommandFlags
 } command_flags_t;
 
 
-bool write_file(command_flags_t flags);
-bool handle_file(command_flags_t flags);
+bool writeFlagFile(command_flags_t flags);
+bool handleFlagFile(command_flags_t flags);
 bool writeLinkToFile(command_flags_t *flags, FILE *md_file);
 
 
@@ -138,13 +138,13 @@ int main(int argc, char** argv)
     }
 
     // outside of loop
-    if (!write_file(flags))
+    if (!writeFlagFile(flags))
     {
         fprintf(stderr, "Failed to write to file");
     }
 }
 
-bool write_file(command_flags_t flags) 
+bool writeFlagFile(command_flags_t flags) 
 {
     FILE *mdFile = fopen(flags.output_path, "a");
     if (!mdFile) 
@@ -163,10 +163,10 @@ bool write_file(command_flags_t flags)
 
 }
 
-bool handle_file(command_flags_t flags) 
+bool handleFlagFile(command_flags_t flags) 
 {
     /*
-     * handle_file() is to handle finding date markdown header, and writing under currect date
+     * handleFlagFile() is to handle finding date markdown header, and writing under currect date
     */
 
     char md_header[HEADER_SIZE];
@@ -180,14 +180,14 @@ bool handle_file(command_flags_t flags)
     FILE *sourceFile = fopen(flags.output_path, "r");
     if (!sourceFile) 
     {
-        return write_file(flags);
+        return writeFlagFile(flags);
     }
 
     const char *tmpFileName = ".tmpfile";
     FILE *tmpFile = fopen(tmpFileName, "w");
     if (!tmpFile) 
     {
-        fprintf(stderr, "could not open tmp file for handle_file()");
+        fprintf(stderr, "could not open tmp file for handleFlagFile()");
         return false;
     }
 
