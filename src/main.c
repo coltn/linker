@@ -121,6 +121,25 @@ int main(int argc, char** argv)
                     strcpy(flags.link, argv[i + 1]);
                     break;
 
+                /* -- -T == Set title -- */
+                case 'T':
+                    printf("\ndebug: found -T\n"); // debug
+                    if (strcmp(flags.title, "") != 0)
+                    {
+                        printf("-L already assigned\n");
+                    }
+
+                    flags.title = (char*)malloc(sizeof(char) * size);
+                    if (!flags.title)
+                    {
+                        fprintf(stderr, "couldn't malloc flags.title for: %s\n", argv[i + 1]);
+                        free(flags.output_path);
+                    }
+                    
+                    strcpy(flags.title, argv[i + 1]);
+                    break;
+
+
                 default:
                     printf("not a valid flag\n");
 
@@ -201,7 +220,7 @@ bool handleFlagFile(command_flags_t flags)
 
         if (strcmp(buffer, md_header) == 0)
         {
-            printf("\ndebug: found header!!\n");
+            printf("\ndebug: current day found header!!\n");
             fputs(buffer, tmp_file);
             writeLinkToFile(&flags, tmp_file);
         } 
@@ -211,8 +230,6 @@ bool handleFlagFile(command_flags_t flags)
         }
 
     }
-
-    printf("debug, header_found: %s\n", buffer);
 
     fclose(tmp_file);
     fclose(sourceFile);
