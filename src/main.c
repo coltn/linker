@@ -32,6 +32,7 @@ typedef struct CommandFlags
 } command_flags_t;
 
 
+void freeFlags(command_flags_t *flags);
 bool writeFlagFile(command_flags_t flags);
 bool handleFlagFile(command_flags_t flags);
 bool writeLinkToFile(command_flags_t *flags, FILE *md_file);
@@ -62,8 +63,8 @@ int main(int argc, char** argv)
     command_flags_t flags = {
         .rank = LOW,
         .type = LINK,
-        .link = "",
-        .title = "",
+        .link = NULL,
+        .title = NULL,
         .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
     };
 
@@ -93,7 +94,7 @@ int main(int argc, char** argv)
                     if (!flags.output_path)
                     {
                         fprintf(stderr, "wasn't able to realloc flags.output_path for: %s\n", argv[i + 1]);
-                        free(flags.output_path);
+                        freeFlags(&flags);
                         return 1;
                     }
                     strcpy(flags.output_path, argv[i + 1]);
@@ -106,7 +107,7 @@ int main(int argc, char** argv)
                 case 'L':
                     printf("\ndebug: found -L\n"); // debug
 
-                    if (strcmp(flags.link, "") != 0)
+                    if (flags.link)
                     {
                         printf("-L already assigned\n");
                     }
@@ -115,7 +116,7 @@ int main(int argc, char** argv)
                     if (!flags.link)
                     {
                         fprintf(stderr, "couldn't malloc flags.link for: %s\n", argv[i + 1]);
-                        free(flags.output_path);
+                        freeFlags(&flags);
                     }
                     
                     strcpy(flags.link, argv[i + 1]);
@@ -124,7 +125,7 @@ int main(int argc, char** argv)
                 /* -- -T == Set title -- */
                 case 'T':
                     printf("\ndebug: found -T\n"); // debug
-                    if (strcmp(flags.title, "") != 0)
+                    if (flags.title)
                     {
                         printf("-L already assigned\n");
                     }
@@ -133,7 +134,7 @@ int main(int argc, char** argv)
                     if (!flags.title)
                     {
                         fprintf(stderr, "couldn't malloc flags.title for: %s\n", argv[i + 1]);
-                        free(flags.output_path);
+                        freeFlags(&flags);
                     }
                     
                     strcpy(flags.title, argv[i + 1]);
@@ -161,6 +162,8 @@ int main(int argc, char** argv)
     {
         fprintf(stderr, "Failed to write to file");
     }
+
+    freeFlags(&flags);
 }
 
 bool writeFlagFile(command_flags_t flags) 
@@ -169,7 +172,7 @@ bool writeFlagFile(command_flags_t flags)
     if (!mdFile) 
     {
         fprintf(stderr, "could not open file at %s\n", flags.output_path);
-        free(flags.output_path);
+        freeFlags(&flags);
         return false;
     }
 
@@ -177,7 +180,7 @@ bool writeFlagFile(command_flags_t flags)
 
     fclose(mdFile);
 
-    free(flags.output_path);
+    freeFlags(&flags);
     return true;
 
 }
@@ -240,8 +243,8 @@ bool handleFlagFile(command_flags_t flags)
 
 bool writeLinkToFile(command_flags_t *flags, FILE *md_file)
 {
-    if (strcmp(flags->link, "") != 0) {
-        if (strcmp(flags->title, "") != 0) {
+    if (flags->link) {
+        if (flags->title) {
             fputs(" - [", md_file);
             fputs(flags->title, md_file);
             fputs("]", md_file);
@@ -269,17 +272,20 @@ void freeFlags(command_flags_t *flags)
     {
         printf("debug: freeFlags() flags->output_path\n");
         free(flags->output_path);
+        flags->output_path = NULL;
     }
 
     if (flags->link)
     {
         printf("debug: freeFlags() flags->link\n");
         free(flags->link);
+        flags->link = NULL;
     }
 
     if (flags->title)
     {
         printf("debug: freeFlags() flags->title\n");
         free(flags->title);
+        flags->title = NULL;
     }
 }
