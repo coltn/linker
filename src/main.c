@@ -191,9 +191,7 @@ bool handleFlagFile(command_flags_t flags)
     char md_header[HEADER_SIZE];
     time_t unix_t = time(NULL);
     struct tm date = *localtime(&unix_t);
-    snprintf(md_header, HEADER_SIZE, "# %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
-    printf("debug, test header: %s\n", md_header);
-    printf("debug, test header length: %li\n", strlen(md_header));
+    snprintf(md_header, HEADER_SIZE, "## %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
 
 
     FILE *sourceFile = fopen(flags.output_path, "r");
@@ -214,6 +212,7 @@ bool handleFlagFile(command_flags_t flags)
 
     const int BUF_SIZE= 100;
     char buffer[BUF_SIZE];
+    bool header_found = false;
 
     while (fgets(buffer, sizeof(buffer), sourceFile))
     {
@@ -221,6 +220,7 @@ bool handleFlagFile(command_flags_t flags)
         if (strcmp(buffer, md_header) == 0)
         {
             printf("\ndebug: current day found header!!\n");
+            header_found = true;
             fputs(buffer, tmp_file);
             writeLinkToFile(&flags, tmp_file);
         } 
@@ -261,4 +261,25 @@ bool writeLinkToFile(command_flags_t *flags, FILE *md_file)
     }
 
     return false;
+}
+
+void freeFlags(command_flags_t *flags)
+{
+    if (flags->output_path)
+    {
+        printf("debug: freeFlags() flags->output_path\n");
+        free(flags->output_path);
+    }
+
+    if (flags->link)
+    {
+        printf("debug: freeFlags() flags->link\n");
+        free(flags->link);
+    }
+
+    if (flags->title)
+    {
+        printf("debug: freeFlags() flags->title\n");
+        free(flags->title);
+    }
 }
