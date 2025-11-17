@@ -42,14 +42,12 @@ bool writeLinkToFile(command_flags_t *flags, FILE *md_file);
 int main(int argc, char** argv)
 {
     // checking arguments 
-    if (argc < 2)
-    {
+    if (argc < 2) {
         // TODO
         printf("HELP MENU\n");
         return 0;
     }
-    for (int i = 0; i < argc; i ++)
-    {
+    for (int i = 0; i < argc; i ++) {
         if (!argv[i])
         {
             fprintf(stderr, "found invalid argv, argv[%i] == NULL", i);
@@ -68,35 +66,35 @@ int main(int argc, char** argv)
         .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
     };
 
-    if (!flags.output_path)
-    {
+    if (!flags.output_path) {
         fprintf(stderr, "wasn't able to allocate memory for default file path\n");
         return 1;
     }
 
     strcpy(flags.output_path, default_path);
 
-    for (int i = 1; i < argc; i ++)
-    {
+    for (int i = 1; i < argc; i ++) {
         bool skip_next = false;
 
 
-        if (argv[i][0] == '-')
-        {
+        if (argv[i][0] == '-') {
             int size = strlen(argv[i + 1]) + 1;
 
-            switch (argv[i][1])
-            {
+            switch (argv[i][1]) {
                 // -P == Set filepath
                 case 'P':
                     printf("\ndebug: found -P\n"); // debug
-                    flags.output_path = (char*)realloc(flags.output_path, sizeof(char) * size);
-                    if (!flags.output_path)
-                    {
-                        fprintf(stderr, "wasn't able to realloc flags.output_path for: %s\n", argv[i + 1]);
+                    flags.output_path = (char*)realloc(flags.output_path, 
+                        sizeof(char) * size
+                    );
+                    if (!flags.output_path) {
+                        fprintf(stderr, 
+                            "wasn't able to realloc flags.output_path for: %s\n", 
+                            argv[i + 1]);
                         freeFlags(&flags);
                         return 1;
                     }
+
                     strcpy(flags.output_path, argv[i + 1]);
 
                     // skip next argv, because it's a file path and shouldn't be added to the file
@@ -107,14 +105,12 @@ int main(int argc, char** argv)
                 case 'L':
                     printf("\ndebug: found -L\n"); // debug
 
-                    if (flags.link)
-                    {
+                    if (flags.link) {
                         printf("-L already assigned\n");
                     }
 
                     flags.link = (char*)malloc(sizeof(char) * size);
-                    if (!flags.link)
-                    {
+                    if (!flags.link) {
                         fprintf(stderr, "couldn't malloc flags.link for: %s\n", argv[i + 1]);
                         freeFlags(&flags);
                     }
@@ -125,14 +121,12 @@ int main(int argc, char** argv)
                 /* -- -T == Set title -- */
                 case 'T':
                     printf("\ndebug: found -T\n"); // debug
-                    if (flags.title)
-                    {
+                    if (flags.title) {
                         printf("-L already assigned\n");
                     }
 
                     flags.title = (char*)malloc(sizeof(char) * size);
-                    if (!flags.title)
-                    {
+                    if (!flags.title) {
                         fprintf(stderr, "couldn't malloc flags.title for: %s\n", argv[i + 1]);
                         freeFlags(&flags);
                     }
@@ -147,8 +141,7 @@ int main(int argc, char** argv)
             }
 
             // skip the next argv if true
-            if (skip_next)
-            {
+            if (skip_next) {
                 i ++;
             }
             continue;
@@ -158,8 +151,7 @@ int main(int argc, char** argv)
     }
 
     // outside of loop
-    if (!handleFlagFile(flags))
-    {
+    if (!handleFlagFile(flags)) {
         fprintf(stderr, "Failed to write to file");
     }
 
@@ -169,8 +161,7 @@ int main(int argc, char** argv)
 bool writeFlagFile(command_flags_t flags) 
 {
     FILE *mdFile = fopen(flags.output_path, "a");
-    if (!mdFile) 
-    {
+    if (!mdFile) {
         fprintf(stderr, "could not open file at %s\n", flags.output_path);
         freeFlags(&flags);
         return false;
@@ -194,19 +185,20 @@ bool handleFlagFile(command_flags_t flags)
     char md_header[HEADER_SIZE];
     time_t unix_t = time(NULL);
     struct tm date = *localtime(&unix_t);
-    snprintf(md_header, HEADER_SIZE, "## %04d-%02d-%02d\n", date.tm_year + 1900, date.tm_mon + 1, date.tm_mday);
-
+    snprintf(md_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
+             date.tm_year + 1900, 
+             date.tm_mon + 1, 
+             date.tm_mday
+    );
 
     FILE *sourceFile = fopen(flags.output_path, "r");
-    if (!sourceFile) 
-    {
+    if (!sourceFile) {
         return writeFlagFile(flags);
     }
 
     const char *tmp_file_path = ".tmpfile";
     FILE *tmp_file = fopen(tmp_file_path, "w");
-    if (!tmp_file) 
-    {
+    if (!tmp_file) {
         fprintf(stderr, "could not open tmp file for handleFlagFile()");
         return false;
     }
@@ -217,18 +209,14 @@ bool handleFlagFile(command_flags_t flags)
     char buffer[BUF_SIZE];
     bool header_found = false;
 
-    while (fgets(buffer, sizeof(buffer), sourceFile))
-    {
+    while (fgets(buffer, sizeof(buffer), sourceFile)) {
 
-        if (strcmp(buffer, md_header) == 0)
-        {
+        if (strcmp(buffer, md_header) == 0) {
             printf("\ndebug: current day found header!!\n");
             header_found = true;
             fputs(buffer, tmp_file);
             writeLinkToFile(&flags, tmp_file);
-        } 
-        else
-        {
+        } else {
             fputs(buffer, tmp_file);
         }
 
@@ -268,22 +256,19 @@ bool writeLinkToFile(command_flags_t *flags, FILE *md_file)
 
 void freeFlags(command_flags_t *flags)
 {
-    if (flags->output_path)
-    {
+    if (flags->output_path) {
         printf("debug: freeFlags() flags->output_path\n");
         free(flags->output_path);
         flags->output_path = NULL;
     }
 
-    if (flags->link)
-    {
+    if (flags->link) {
         printf("debug: freeFlags() flags->link\n");
         free(flags->link);
         flags->link = NULL;
     }
 
-    if (flags->title)
-    {
+    if (flags->title) {
         printf("debug: freeFlags() flags->title\n");
         free(flags->title);
         flags->title = NULL;
