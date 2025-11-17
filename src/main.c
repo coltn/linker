@@ -36,6 +36,7 @@ void freeFlags(command_flags_t *flags);
 bool writeFlagFile(command_flags_t flags);
 bool handleFlagFile(command_flags_t flags);
 bool writeLinkToFile(command_flags_t *flags, FILE *md_file);
+bool overwiteOutputPath(FILE *dst_file, FILE *src_file);
 
 
 
@@ -171,7 +172,6 @@ bool writeFlagFile(command_flags_t flags)
 
     fclose(mdFile);
 
-    freeFlags(&flags);
     return true;
 
 }
@@ -182,10 +182,13 @@ bool handleFlagFile(command_flags_t flags)
      * handleFlagFile() is to handle finding date markdown header, and writing under currect date
     */
 
-    char md_header[HEADER_SIZE];
+    const char *recent_header = "# Recent\n";
+    const char *bydate_header = "# By Date\n";
+
+    char date_header[HEADER_SIZE];
     time_t unix_t = time(NULL);
     struct tm date = *localtime(&unix_t);
-    snprintf(md_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
+    snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
              date.tm_year + 1900, 
              date.tm_mon + 1, 
              date.tm_mday
@@ -211,11 +214,27 @@ bool handleFlagFile(command_flags_t flags)
 
     while (fgets(buffer, sizeof(buffer), sourceFile)) {
 
-        if (strcmp(buffer, md_header) == 0) {
-            printf("\ndebug: current day found header!!\n");
-            header_found = true;
+        if (strcmp(buffer, bydate_header) == 0) { 
             fputs(buffer, tmp_file);
-            writeLinkToFile(&flags, tmp_file);
+            fgets(buffer, sizeof(buffer), sourceFile);
+            if (strcmp(buffer, date_header) == 0) {
+                fprintf(stderr, "\ndebug: current day found header!!\n");
+                header_found = true;
+                fputs(buffer, tmp_file);
+                writeLinkToFile(&flags, tmp_file);
+            } else {
+                fprintf(stderr, "\ndebug: creating a new date header!!\n");
+                fputs(date_header, tmp_file);
+                writeLinkToFile(&flags, tmp_file);
+
+                /* print the current buffer; should contain a previous date header */
+                fputs(buffer, tmp_file);
+            }
+
+        /* 
+         * not printing anything new, 
+         * don't do anything for now except copy existing date 
+         */
         } else {
             fputs(buffer, tmp_file);
         }
@@ -223,7 +242,9 @@ bool handleFlagFile(command_flags_t flags)
     }
 
     fclose(tmp_file);
+    tmp_file = NULL;
     fclose(sourceFile);
+    sourceFile = NULL;
     // remove(tmp_fileName);
 
     return true;
@@ -257,20 +278,38 @@ bool writeLinkToFile(command_flags_t *flags, FILE *md_file)
 void freeFlags(command_flags_t *flags)
 {
     if (flags->output_path) {
-        printf("debug: freeFlags() flags->output_path\n");
+        fprintf(stderr, "debug: freeFlags() flags->output_path\n");
         free(flags->output_path);
         flags->output_path = NULL;
     }
 
     if (flags->link) {
-        printf("debug: freeFlags() flags->link\n");
+        fprintf(stderr, "debug: freeFlags() flags->link\n");
         free(flags->link);
         flags->link = NULL;
     }
 
     if (flags->title) {
-        printf("debug: freeFlags() flags->title\n");
+       fprintf(stderr, "debug: freeFlags() flags->title\n");
         free(flags->title);
         flags->title = NULL;
     }
+}
+
+/*
+ * Think about maybe using stdio/rename() instead of copying data over.
+ */
+
+/* caller is responsible for opening/closing dst_file & src_file */
+bool overwiteOutputPath(FILE *dst_file, FILE *src_file)
+{
+    if(!dst_file || !src_file) {
+        fprintf(stderr, "error: overwriteOutputPath()\
+                *dst_file or *src_file not a valid file ptr, or NULL\n");
+        return false;
+    }
+
+
+
+    return true;
 }

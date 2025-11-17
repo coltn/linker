@@ -23,10 +23,15 @@ Markdown layout:
 
 ```md
 # Recents
+ 1. [https://rss.coltn.io](Self hosted news feed) | From: 2025-11-17T17:00
+ 2. [https://music.coltn.io](my navidrome) | From: 2025-09-15T15:45 | Priority: Low
+
+# By Date
+## 2025-11-17
+ - [https://rss.coltn.io](Self hosted news feed) | From: 2025-11-17T17:00
+
+## 2025-09-15
  - [https://music.coltn.io](my navidrome) | From: 2025-09-15T15:45 | Priority: Low
-
-# 2025-09-15
-
 
 ```
 
