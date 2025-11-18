@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <errno.h>
 
 #define HEADER_SIZE 40
 
@@ -35,8 +36,7 @@ typedef struct CommandFlags
 void freeFlags(command_flags_t *flags);
 bool writeFlagFile(command_flags_t flags);
 bool handleFlagFile(command_flags_t flags);
-bool writeLinkToFile(command_flags_t *flags, FILE *md_file);
-bool overwiteOutputPath(FILE *dst_file, FILE *src_file);
+bool writeLinkToOpenFile(command_flags_t *flags, FILE *md_file);
 
 
 
@@ -168,7 +168,7 @@ bool writeFlagFile(command_flags_t flags)
         return false;
     }
 
-    writeLinkToFile(&flags, mdFile);
+    writeLinkToOpenFile(&flags, mdFile);
 
     fclose(mdFile);
 
@@ -221,11 +221,11 @@ bool handleFlagFile(command_flags_t flags)
                 fprintf(stderr, "\ndebug: current day found header!!\n");
                 header_found = true;
                 fputs(buffer, tmp_file);
-                writeLinkToFile(&flags, tmp_file);
+                writeLinkToOpenFile(&flags, tmp_file);
             } else {
                 fprintf(stderr, "\ndebug: creating a new date header!!\n");
                 fputs(date_header, tmp_file);
-                writeLinkToFile(&flags, tmp_file);
+                writeLinkToOpenFile(&flags, tmp_file);
 
                 /* print the current buffer; should contain a previous date header */
                 fputs(buffer, tmp_file);
@@ -245,12 +245,19 @@ bool handleFlagFile(command_flags_t flags)
     tmp_file = NULL;
     fclose(sourceFile);
     sourceFile = NULL;
-    // remove(tmp_fileName);
+    
+    if(rename(tmp_file_path, flags.output_path)) {
+        fprintf(stderr, "failed to write %s to output_path: %s\n", 
+                tmp_file_path, flags.output_path
+        );
+        perror("Error renaming file");
+        fprintf(stderr, "Error code: %d\n", errno);
+    }
 
     return true;
 }
 
-bool writeLinkToFile(command_flags_t *flags, FILE *md_file)
+bool writeLinkToOpenFile(command_flags_t *flags, FILE *md_file)
 {
     if (flags->link) {
         if (flags->title) {
@@ -296,20 +303,3 @@ void freeFlags(command_flags_t *flags)
     }
 }
 
-/*
- * Think about maybe using stdio/rename() instead of copying data over.
- */
-
-/* caller is responsible for opening/closing dst_file & src_file */
-bool overwiteOutputPath(FILE *dst_file, FILE *src_file)
-{
-    if(!dst_file || !src_file) {
-        fprintf(stderr, "error: overwriteOutputPath()\
-                *dst_file or *src_file not a valid file ptr, or NULL\n");
-        return false;
-    }
-
-
-
-    return true;
-}
