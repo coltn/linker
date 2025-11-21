@@ -1,5 +1,7 @@
 #include "file_handling.h"
 
+#define HEADER_SIZE 40
+
 bool writeFlagFile(command_flags_t flags) 
 {
     FILE *mdFile = fopen(flags.output_path, "a");

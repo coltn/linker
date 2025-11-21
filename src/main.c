@@ -5,39 +5,11 @@
 #include <time.h>
 #include <errno.h>
 #include <math.h>
+
 #include "file_handling.h"
+#include "flags.h"
+#include "help.h"
 
-
-#define HEADER_SIZE 40
-
-
-// flags
-
-typedef enum EntryType
-{
-    LINK,
-    ARTICLE,
-} entry_type_t;
-
-typedef enum LinkImportance
-{
-    LOW,
-    MED,
-    HIGH,
-} link_importance_t;
-
-typedef struct CommandFlags
-{
-    link_importance_t rank;
-    entry_type_t type;
-    char *link;
-    char *title;
-    char *output_path;
-} command_flags_t;
-
-
-void helpMenu(void);
-void freeFlags(command_flags_t *flags);
 
 
 int main(int argc, char** argv)
@@ -170,35 +142,3 @@ int main(int argc, char** argv)
     exit(0);
 }
 
-
-void freeFlags(command_flags_t *flags)
-{
-    if (flags->output_path) {
-        fprintf(stderr, "debug: freeFlags() flags->output_path\n");
-        free(flags->output_path);
-        flags->output_path = NULL;
-    }
-
-    if (flags->link) {
-        fprintf(stderr, "debug: freeFlags() flags->link\n");
-        free(flags->link);
-        flags->link = NULL;
-    }
-
-    if (flags->title) {
-       fprintf(stderr, "debug: freeFlags() flags->title\n");
-        free(flags->title);
-        flags->title = NULL;
-    }
-}
-
-
-void helpMenu(void)
-{
-    printf("---------------------------------------------------------------\n");
-    printf("Flags:\n");
-    printf("-L [url-link]\n");
-    printf("-P [file-path]\n");
-    printf("-T [title]\n");
-    printf("---------------------------------------------------------------\n");
-}
