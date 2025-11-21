@@ -3,6 +3,9 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+
+#include "help.h"
 
 typedef enum EntryType
 {
@@ -26,6 +29,7 @@ typedef struct CommandFlags
     char *output_path;
 } command_flags_t;
 
+bool parseFlags(int argc, char **argv, command_flags_t *flags);
 void freeFlags(command_flags_t *flags);
 
 #endif

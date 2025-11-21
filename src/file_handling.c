@@ -2,15 +2,15 @@
 
 #define HEADER_SIZE 40
 
-bool writeFlagFile(command_flags_t flags) 
+bool writeFlagFile(command_flags_t *flags) 
 {
-    FILE *mdFile = fopen(flags.output_path, "a");
+    FILE *mdFile = fopen(flags->output_path, "a");
     if (!mdFile) {
-        fprintf(stderr, "could not open file at %s\n", flags.output_path);
+        fprintf(stderr, "could not open file at %s\n", flags->output_path);
         return false;
     }
 
-    writeLinkToOpenFile(" - ", &flags, mdFile);
+    writeLinkToOpenFile(" - ", flags, mdFile);
 
     fclose(mdFile);
 
@@ -18,13 +18,13 @@ bool writeFlagFile(command_flags_t flags)
 
 }
 
-bool handleFlagFile(command_flags_t flags)
+bool handleFlagFile(command_flags_t *flags)
 {
     /*
      * handleFlagFile() is to handle finding date markdown header, and writing under currect date
     */
 
-    FILE *sourceFile = fopen(flags.output_path, "r");
+    FILE *sourceFile = fopen(flags->output_path, "r");
     if (!sourceFile) {
         return writeFlagFile(flags);
     }
@@ -36,7 +36,7 @@ bool handleFlagFile(command_flags_t flags)
         return false;
     }
 
-    writeRecentLinkToOpenFile(sourceFile, tmp_file, &flags);
+    writeRecentLinkToOpenFile(sourceFile, tmp_file, flags);
 
     const char *bydate_header = "# By Date\n";
 
@@ -64,11 +64,11 @@ bool handleFlagFile(command_flags_t flags)
             if (strcmp(buffer, date_header) == 0) {
                 fprintf(stderr, "\ndebug: current day found header!!\n");
                 fputs(buffer, tmp_file);
-                writeLinkToOpenFile(" - ", &flags, tmp_file);
+                writeLinkToOpenFile(" - ", flags, tmp_file);
             } else {
                 fprintf(stderr, "\ndebug: creating a new date header!!\n");
                 fputs(date_header, tmp_file);
-                writeLinkToOpenFile(" - ", &flags, tmp_file);
+                writeLinkToOpenFile(" - ", flags, tmp_file);
 
                 /* print the current buffer; should contain a previous date header */
                 fputs(buffer, tmp_file);
@@ -89,9 +89,9 @@ bool handleFlagFile(command_flags_t flags)
     fclose(sourceFile);
     sourceFile = NULL;
     
-    if(rename(tmp_file_path, flags.output_path)) {
+    if(rename(tmp_file_path, flags->output_path)) {
         fprintf(stderr, "failed to write %s to output_path: %s\n", 
-                tmp_file_path, flags.output_path
+                tmp_file_path, flags->output_path
         );
         perror("Error renaming file");
         fprintf(stderr, "Error code: %d\n", errno);
