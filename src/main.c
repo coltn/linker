@@ -5,6 +5,7 @@
 #include <time.h>
 #include <errno.h>
 #include <math.h>
+#include "file_handling.h"
 
 
 #define HEADER_SIZE 40
@@ -35,11 +36,8 @@ typedef struct CommandFlags
 } command_flags_t;
 
 
+void helpMenu(void);
 void freeFlags(command_flags_t *flags);
-bool writeFlagFile(command_flags_t flags);
-bool handleFlagFile(command_flags_t flags);
-bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file);
-void writeRecentLinkToOpenFile(FILE *src, FILE *dst, command_flags_t *flags);
 
 
 int main(int argc, char** argv)
@@ -47,7 +45,7 @@ int main(int argc, char** argv)
     // checking arguments 
     if (argc < 2) {
         // TODO
-        printf("HELP MENU\n");
+        helpMenu();
         return 0;
     }
     for (int i = 0; i < argc; i ++) {
@@ -81,6 +79,12 @@ int main(int argc, char** argv)
 
 
         if (argv[i][0] == '-') {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "trailing flags, are not supported.\n");
+                helpMenu();
+                exit(1);
+            }
+
             int size = strlen(argv[i + 1]) + 1;
 
             switch (argv[i][1]) {
@@ -95,7 +99,7 @@ int main(int argc, char** argv)
                             "wasn't able to realloc flags.output_path for: %s\n", 
                             argv[i + 1]);
                         freeFlags(&flags);
-                        return 1;
+                        exit(1);
                     }
 
                     strcpy(flags.output_path, argv[i + 1]);
@@ -116,6 +120,7 @@ int main(int argc, char** argv)
                     if (!flags.link) {
                         fprintf(stderr, "couldn't malloc flags.link for: %s\n", argv[i + 1]);
                         freeFlags(&flags);
+                        exit(1);
                     }
                     
                     strcpy(flags.link, argv[i + 1]);
@@ -132,6 +137,7 @@ int main(int argc, char** argv)
                     if (!flags.title) {
                         fprintf(stderr, "couldn't malloc flags.title for: %s\n", argv[i + 1]);
                         freeFlags(&flags);
+                        exit(1);
                     }
                     
                     strcpy(flags.title, argv[i + 1]);
@@ -156,136 +162,14 @@ int main(int argc, char** argv)
     // outside of loop
     if (!handleFlagFile(flags)) {
         fprintf(stderr, "Failed to write to file");
+        freeFlags(&flags);
+        exit(2);
     }
 
     freeFlags(&flags);
+    exit(0);
 }
 
-bool writeFlagFile(command_flags_t flags) 
-{
-    FILE *mdFile = fopen(flags.output_path, "a");
-    if (!mdFile) {
-        fprintf(stderr, "could not open file at %s\n", flags.output_path);
-        freeFlags(&flags);
-        return false;
-    }
-
-    writeLinkToOpenFile(" - ", &flags, mdFile);
-
-    fclose(mdFile);
-
-    return true;
-
-}
-
-bool handleFlagFile(command_flags_t flags)
-{
-    /*
-     * handleFlagFile() is to handle finding date markdown header, and writing under currect date
-    */
-
-    FILE *sourceFile = fopen(flags.output_path, "r");
-    if (!sourceFile) {
-        return writeFlagFile(flags);
-    }
-
-    const char *tmp_file_path = ".tmpfile";
-    FILE *tmp_file = fopen(tmp_file_path, "w");
-    if (!tmp_file) {
-        fprintf(stderr, "could not open tmp file for handleFlagFile()");
-        return false;
-    }
-
-    writeRecentLinkToOpenFile(sourceFile, tmp_file, &flags);
-
-    const char *bydate_header = "# By Date\n";
-
-    char date_header[HEADER_SIZE];
-    time_t unix_t = time(NULL);
-    struct tm date = *localtime(&unix_t);
-    snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
-             date.tm_year + 1900, 
-             date.tm_mon + 1, 
-             date.tm_mday
-    );
-
-
-    // printf("debug: made it\n");
-
-    const int BUF_SIZE= 100;
-    char buffer[BUF_SIZE];
-
-
-    while (fgets(buffer, sizeof(buffer), sourceFile)) {
-
-        if (strcmp(buffer, bydate_header) == 0) { 
-            fputs(buffer, tmp_file);
-            fgets(buffer, sizeof(buffer), sourceFile);
-            if (strcmp(buffer, date_header) == 0) {
-                fprintf(stderr, "\ndebug: current day found header!!\n");
-                fputs(buffer, tmp_file);
-                writeLinkToOpenFile(" - ", &flags, tmp_file);
-            } else {
-                fprintf(stderr, "\ndebug: creating a new date header!!\n");
-                fputs(date_header, tmp_file);
-                writeLinkToOpenFile(" - ", &flags, tmp_file);
-
-                /* print the current buffer; should contain a previous date header */
-                fputs(buffer, tmp_file);
-            }
-
-        /* 
-         * not printing anything new, 
-         * don't do anything for now except copy existing date 
-         */
-        } else {
-            fputs(buffer, tmp_file);
-        }
-
-    }
-
-    fclose(tmp_file);
-    tmp_file = NULL;
-    fclose(sourceFile);
-    sourceFile = NULL;
-    
-    if(rename(tmp_file_path, flags.output_path)) {
-        fprintf(stderr, "failed to write %s to output_path: %s\n", 
-                tmp_file_path, flags.output_path
-        );
-        perror("Error renaming file");
-        fprintf(stderr, "Error code: %d\n", errno);
-    }
-
-    return true;
-}
-
-bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file)
-{
-    if (flags->link) {
-        if (flags->title) {
-            fputs(prefix, md_file);
-            fputs("[", md_file);
-            fputs(flags->title, md_file);
-            fputs("]", md_file);
-
-        } else {
-            fputs(prefix, md_file);
-            fputs("[", md_file);
-            fputs(flags->link, md_file);
-            fputs("]", md_file);
-        }
-        fputs("(", md_file);
-        fputs(flags->link, md_file);
-        fputs(")", md_file);
-        fputs("\n", md_file);
-
-        return true;
-
-    }
-
-    return false;
-}
 
 void freeFlags(command_flags_t *flags)
 {
@@ -309,53 +193,12 @@ void freeFlags(command_flags_t *flags)
 }
 
 
-void writeRecentLinkToOpenFile(FILE *src, FILE *dst, command_flags_t *flags)
+void helpMenu(void)
 {
-    printf("debug: printing under ' # Recents '\n");
-    const int NUM_RECENTS = 3; /* make a flag later */
-    int PREFIX_LEN = 6; /* TODO: change magic number to account for longer digits */
-    const char *recent_header = "# Recents\n";
-    char prefix[PREFIX_LEN]; 
-    int i = 1;
-    snprintf(prefix, PREFIX_LEN, " %i. ", i);
-    PREFIX_LEN = strlen(prefix);
-
-    const int BUF_SIZE= 100;
-    char buffer[BUF_SIZE];
-
-    while (fgets(buffer, sizeof(buffer), src)) {
-        if (strcmp(buffer, recent_header) == 0) {
-            fputs(buffer, dst);
-            writeLinkToOpenFile(prefix, flags, dst);
-            break;
-
-
-        } else if (strcmp(buffer, "---\n") == 0){
-            fputs(buffer, dst);
-            return;
-        } else {
-            fputs(buffer, dst);
-        }
-
-    }
-
-    while (fgets(buffer, sizeof(buffer), src)) {
-
-        if (strcmp(buffer, "---\n") == 0) {
-            fputs(buffer, dst);
-            return; 
-        } else if (strcmp(buffer, "\n") == 0) {
-            fputs(buffer, dst);
-            continue;
-        }
-        
-        if ((i ++) < NUM_RECENTS) {
-            printf("debug: prefix = %s\n", prefix);
-            snprintf(prefix, PREFIX_LEN, " %i. ", i);
-            for (int j = 0; j < PREFIX_LEN - 1; j ++) {
-                buffer[j] = prefix[j];
-            }
-            fputs(buffer, dst);
-        }
-    }
+    printf("---------------------------------------------------------------\n");
+    printf("Flags:\n");
+    printf("-L [url-link]\n");
+    printf("-P [file-path]\n");
+    printf("-T [title]\n");
+    printf("---------------------------------------------------------------\n");
 }

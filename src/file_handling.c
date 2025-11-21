@@ -1,0 +1,179 @@
+#include "file_handling.h"
+
+bool writeFlagFile(command_flags_t flags) 
+{
+    FILE *mdFile = fopen(flags.output_path, "a");
+    if (!mdFile) {
+        fprintf(stderr, "could not open file at %s\n", flags.output_path);
+        return false;
+    }
+
+    writeLinkToOpenFile(" - ", &flags, mdFile);
+
+    fclose(mdFile);
+
+    return true;
+
+}
+
+bool handleFlagFile(command_flags_t flags)
+{
+    /*
+     * handleFlagFile() is to handle finding date markdown header, and writing under currect date
+    */
+
+    FILE *sourceFile = fopen(flags.output_path, "r");
+    if (!sourceFile) {
+        return writeFlagFile(flags);
+    }
+
+    const char *tmp_file_path = ".tmpfile";
+    FILE *tmp_file = fopen(tmp_file_path, "w");
+    if (!tmp_file) {
+        fprintf(stderr, "could not open tmp file for handleFlagFile()");
+        return false;
+    }
+
+    writeRecentLinkToOpenFile(sourceFile, tmp_file, &flags);
+
+    const char *bydate_header = "# By Date\n";
+
+    char date_header[HEADER_SIZE];
+    time_t unix_t = time(NULL);
+    struct tm date = *localtime(&unix_t);
+    snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
+             date.tm_year + 1900, 
+             date.tm_mon + 1, 
+             date.tm_mday
+    );
+
+
+    // printf("debug: made it\n");
+
+    const int BUF_SIZE= 100;
+    char buffer[BUF_SIZE];
+
+
+    while (fgets(buffer, sizeof(buffer), sourceFile)) {
+
+        if (strcmp(buffer, bydate_header) == 0) { 
+            fputs(buffer, tmp_file);
+            fgets(buffer, sizeof(buffer), sourceFile);
+            if (strcmp(buffer, date_header) == 0) {
+                fprintf(stderr, "\ndebug: current day found header!!\n");
+                fputs(buffer, tmp_file);
+                writeLinkToOpenFile(" - ", &flags, tmp_file);
+            } else {
+                fprintf(stderr, "\ndebug: creating a new date header!!\n");
+                fputs(date_header, tmp_file);
+                writeLinkToOpenFile(" - ", &flags, tmp_file);
+
+                /* print the current buffer; should contain a previous date header */
+                fputs(buffer, tmp_file);
+            }
+
+        /* 
+         * not printing anything new, 
+         * don't do anything for now except copy existing date 
+         */
+        } else {
+            fputs(buffer, tmp_file);
+        }
+
+    }
+
+    fclose(tmp_file);
+    tmp_file = NULL;
+    fclose(sourceFile);
+    sourceFile = NULL;
+    
+    if(rename(tmp_file_path, flags.output_path)) {
+        fprintf(stderr, "failed to write %s to output_path: %s\n", 
+                tmp_file_path, flags.output_path
+        );
+        perror("Error renaming file");
+        fprintf(stderr, "Error code: %d\n", errno);
+    }
+
+    return true;
+}
+
+bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file)
+{
+    if (flags->link) {
+        if (flags->title) {
+            fputs(prefix, md_file);
+            fputs("[", md_file);
+            fputs(flags->title, md_file);
+            fputs("]", md_file);
+
+        } else {
+            fputs(prefix, md_file);
+            fputs("[", md_file);
+            fputs(flags->link, md_file);
+            fputs("]", md_file);
+        }
+        fputs("(", md_file);
+        fputs(flags->link, md_file);
+        fputs(")", md_file);
+        fputs("\n", md_file);
+
+        return true;
+
+    }
+
+    return false;
+}
+
+
+void writeRecentLinkToOpenFile(FILE *src, FILE *dst, command_flags_t *flags)
+{
+    printf("debug: printing under ' # Recents '\n");
+    const int NUM_RECENTS = 3; /* make a flag later */
+    int PREFIX_LEN = 6; /* TODO: change magic number to account for longer digits */
+    const char *recent_header = "# Recents\n";
+    char prefix[PREFIX_LEN]; 
+    int i = 1;
+    snprintf(prefix, PREFIX_LEN, " %i. ", i);
+    PREFIX_LEN = strlen(prefix);
+
+    const int BUF_SIZE= 100;
+    char buffer[BUF_SIZE];
+
+    while (fgets(buffer, sizeof(buffer), src)) {
+        if (strcmp(buffer, recent_header) == 0) {
+            fputs(buffer, dst);
+            writeLinkToOpenFile(prefix, flags, dst);
+            break;
+
+
+        } else if (strncmp(buffer, "---", 3) == 0){
+            fputs(buffer, dst);
+            return;
+        } else {
+            fputs(buffer, dst);
+        }
+
+    }
+
+    while (fgets(buffer, sizeof(buffer), src)) {
+
+        if (strncmp(buffer, "---", 3) == 0) {
+            fputs(buffer, dst);
+            return; 
+        } else if (strcmp(buffer, "\n") == 0) {
+            fputs(buffer, dst);
+            continue;
+        }
+        
+        if ((i ++) < NUM_RECENTS) {
+            printf("debug: prefix = %s\n", prefix);
+            snprintf(prefix, PREFIX_LEN, " %i. ", i);
+            for (int j = 0; j < PREFIX_LEN - 1; j ++) {
+                buffer[j] = prefix[j];
+            }
+            fputs(buffer, dst);
+        }
+    }
+}
+
