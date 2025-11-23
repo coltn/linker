@@ -3,8 +3,6 @@
 bool parseFlags(int argc, char **argv, command_flags_t *flags)
 {
     for (int i = 1; i < argc; i ++) {
-        bool skip_next = false;
-
 
         if (argv[i][0] == '-') {
             if (i + 1 >= argc) {
@@ -30,9 +28,6 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                     }
 
                     strcpy(flags->output_path, argv[i + 1]);
-
-                    // skip next argv, because it's a file path and shouldn't be added to the file
-                    skip_next = true;
                     break;
 
                 // -L == Set link to save (can only save one)
@@ -73,17 +68,20 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                     printf("not a valid flag\n");
 
             }
-
-            // skip the next argv if true
-            if (skip_next) {
-                i ++;
-            }
-            continue;
         }
+    }
+
+    /* parsing complete! now handle missing flags, and return */
+    if (flags->link == NULL || flags->output_path == NULL) {
+        printf("-L or -F was blank\n");
+        helpMenu();
+        return false;
     }
 
     return true;
 }
+
+
 
 void freeFlags(command_flags_t *flags)
 {

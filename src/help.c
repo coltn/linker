@@ -5,8 +5,8 @@ void helpMenu(void)
 {
     printf("---------------------------------------------------------------\n");
     printf("Flags:\n");
-    printf("-L [url-link]\n");
-    printf("-P [file-path]\n");
-    printf("-T [title]\n");
+    printf("-L [url-link] (required)\n");
+    printf("-P [file-path] (required)\n");
+    printf("-T [title] (optional)\n");
     printf("---------------------------------------------------------------\n");
 }

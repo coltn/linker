@@ -12,23 +12,23 @@
 
 int main(int argc, char** argv)
 {
+
     // checking arguments 
     if (argc < 2) {
         // TODO
         helpMenu();
-        return 0;
+        exit(0);
     }
     for (int i = 0; i < argc; i ++) {
         if (!argv[i])
         {
             fprintf(stderr, "found invalid argv, argv[%i] == NULL", i);
-            return 1;
+            exit(1);
         }
     }
 
     // set up default flag
     const char *default_path = "links.md";
-
     command_flags_t flags = {
         .rank = LOW,
         .type = LINK,
@@ -36,12 +36,10 @@ int main(int argc, char** argv)
         .title = NULL,
         .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
     };
-
     if (!flags.output_path) {
         fprintf(stderr, "wasn't able to allocate memory for default file path\n");
-        return 1;
+        exit(4);
     }
-
     strcpy(flags.output_path, default_path);
 
     if (!parseFlags(argc, argv, &flags)) {
@@ -50,7 +48,6 @@ int main(int argc, char** argv)
         exit(3);
     }
 
-    // outside of loop
     if (!handleFlagFile(&flags)) {
         fprintf(stderr, "Failed to write to file");
         freeFlags(&flags);
