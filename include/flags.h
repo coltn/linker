@@ -1,6 +1,7 @@
 #ifndef FLAGS_H
 #define FLAGS_H
 
+#include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -27,7 +28,14 @@ typedef struct CommandFlags
     char *link;
     char *title;
     char *output_path;
+    time_t timestamp;
 } command_flags_t;
+
+/*
+typedef struct {
+    char *year
+} timestamp_t
+*/
 
 bool parseFlags(int argc, char **argv, command_flags_t *flags);
 void freeFlags(command_flags_t *flags);

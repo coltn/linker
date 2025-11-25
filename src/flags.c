@@ -5,20 +5,35 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
     for (int i = 1; i < argc; i ++) {
 
         if (argv[i][0] == '-') {
+            /* flags that don't require a following argument */
+            switch (argv[i][1]) {
+                /* -S == use timestamp in entry */
+                case 'S':
+                    printf("debug: found flag -S\n");
+                    continue;
+            }
+
+            /* flags that do require a following argument */
             if (i + 1 >= argc) {
-                fprintf(stderr, "trailing flags, are not supported.\n");
+                fprintf(stderr, "trailing flags, are not supported with -%c\n", argv[i][1]);
                 helpMenu();
                 return false;
             }
+            int next_len = strlen(argv[i + 1]) + 1;
+            char next[next_len];
+            strcpy(next, argv[i + 1]);
+            char next_upper[next_len];
+            for (int j = 0; j <= next_len; j ++) {
+                next_upper[j] = toupper(next[j]);
+            }
 
-            int size = strlen(argv[i + 1]) + 1;
 
             switch (argv[i][1]) {
                 // -P == Set filepath
                 case 'P':
                     printf("\ndebug: found -P\n"); // debug
                     flags->output_path = (char*)realloc(flags->output_path, 
-                        sizeof(char) * size
+                        sizeof(char) * next_len
                     );
                     if (!flags->output_path) {
                         fprintf(stderr, 
@@ -38,7 +53,7 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                         printf("-L already assigned\n");
                     }
 
-                    flags->link = (char*)malloc(sizeof(char) * size);
+                    flags->link = (char*)malloc(sizeof(char) * next_len);
                     if (!flags->link) {
                         fprintf(stderr, "couldn't malloc flags->link for: %s\n", argv[i + 1]);
                         return false;
@@ -54,7 +69,7 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                         printf("-L already assigned\n");
                     }
 
-                    flags->title = (char*)malloc(sizeof(char) * size);
+                    flags->title = (char*)malloc(sizeof(char) * next_len);
                     if (!flags->title) {
                         fprintf(stderr, "couldn't malloc flags->title for: %s\n", argv[i + 1]);
                         return false;
@@ -64,8 +79,27 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                     break;
 
 
+                /* -R == Use rank in entry */
+                case 'R':
+
+                    if (strcmp(next_upper, "LOW") == 0) {
+                        printf("debug: found LOW priority\n");
+                        flags->rank = 0;
+                    }
+                    if (strcmp(next_upper, "MID") == 0) {
+                        printf("debug: found MID priority\n");
+                        flags->rank = 1;
+                    }
+                    if (strcmp(next_upper, "HIGH") == 0) {
+                        printf("debug: found HIGH priority\n");
+                        flags->rank = 2;
+                    }
+
+                    break;
+
                 default:
-                    printf("not a valid flag\n");
+                    fprintf(stderr, "not a valid flag: -%c\n", argv[i][1]);
+                    break;
 
             }
         }

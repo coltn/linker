@@ -35,7 +35,9 @@ int main(int argc, char** argv)
         .link = NULL,
         .title = NULL,
         .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
+        .timestamp = time(NULL),
     };
+
     if (!flags.output_path) {
         fprintf(stderr, "wasn't able to allocate memory for default file path\n");
         exit(4);
