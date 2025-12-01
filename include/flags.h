@@ -28,7 +28,7 @@ typedef struct CommandFlags
     char *link;
     char *title;
     char *output_path;
-    struct tm timestamp;
+    struct tm *timestamp;
 } command_flags_t;
 
 /*
@@ -38,6 +38,7 @@ typedef struct {
 */
 
 bool parseFlags(int argc, char **argv, command_flags_t *flags);
-void freeFlags(command_flags_t *flags);
+void destroyFlags(command_flags_t *flags);
+command_flags_t *createFlags(void);
 
 #endif

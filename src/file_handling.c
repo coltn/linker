@@ -41,12 +41,10 @@ bool handleFlagFile(command_flags_t *flags)
     const char *bydate_header = "# By Date\n";
 
     char date_header[HEADER_SIZE];
-    time_t unix_t = time(NULL);
-    struct tm date = *localtime(&unix_t);
     snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
-             date.tm_year + 1900, 
-             date.tm_mon + 1, 
-             date.tm_mday
+             flags->timestamp->tm_year, 
+             flags->timestamp->tm_mon, 
+             flags->timestamp->tm_mday
     );
 
 

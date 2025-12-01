@@ -1,7 +1,7 @@
 #include "flags.h"
 #include <time.h>
 
-static struct tm setTimeStamp(void);
+static struct tm *createTimeStamp(void);
 
 bool parseFlags(int argc, char **argv, command_flags_t *flags)
 {
@@ -118,36 +118,76 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
     return true;
 }
 
+command_flags_t *createFlags(void)
+{
+    command_flags_t *flags = (command_flags_t*)malloc(sizeof(command_flags_t));
+    if (!flags) {
+        return NULL;
+    }
+
+    const char *default_path = "links.md";
+    
+    *flags = (command_flags_t) {
+        .rank = LOW,
+        .type = LINK,
+        .link = NULL,
+        .title = NULL,
+        .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
+        .timestamp = createTimeStamp(),
+    };
+
+    if (!flags->output_path || !flags->timestamp) {
+        fprintf(stderr, "wasn't able to allocate memory for default file path\
+                        or timestamp\n");
+        return NULL;
+    }
+
+    strcpy(flags->output_path, default_path);
+
+    return flags;
+}
 
 
-void freeFlags(command_flags_t *flags)
+void destroyFlags(command_flags_t *flags)
 {
     if (flags->output_path) {
-        fprintf(stderr, "debug: freeFlags() flags->output_path\n");
+        fprintf(stderr, "debug: destroyFlags() flags->output_path\n");
         free(flags->output_path);
         flags->output_path = NULL;
     }
 
     if (flags->link) {
-        fprintf(stderr, "debug: freeFlags() flags->link\n");
+        fprintf(stderr, "debug: destroyFlags() flags->link\n");
         free(flags->link);
         flags->link = NULL;
     }
 
     if (flags->title) {
-       fprintf(stderr, "debug: freeFlags() flags->title\n");
+       fprintf(stderr, "debug: destroyFlags() flags->title\n");
         free(flags->title);
         flags->title = NULL;
     }
+
+    if (flags->timestamp) {
+       fprintf(stderr, "debug: destroyFlags() flags->timestamp\n");
+        free(flags->timestamp);
+        flags->timestamp = NULL;
+    }
+
+    free(flags);
 }
 
-static struct tm setTimeStamp(void) 
+static struct tm *createTimeStamp(void) 
 {
-    struct tm date = malloc(sizeof(struct tm));
+    struct tm *date = (struct tm *)malloc(sizeof(struct tm));
+    if (!date) {
+        return NULL;
+    }
+
     time_t unix_time = time(NULL);
-    date = *localtime(&unix_time);
-    date.tm_year += 1900; 
-    date.tm_mon += 1; 
+    *date = *localtime(&unix_time);
+    date->tm_year += 1900; 
+    date->tm_mon += 1; 
 
     return date;
 
