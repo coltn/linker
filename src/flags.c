@@ -1,4 +1,7 @@
 #include "flags.h"
+#include <time.h>
+
+static struct tm setTimeStamp(void);
 
 bool parseFlags(int argc, char **argv, command_flags_t *flags)
 {
@@ -136,4 +139,16 @@ void freeFlags(command_flags_t *flags)
         free(flags->title);
         flags->title = NULL;
     }
+}
+
+static struct tm setTimeStamp(void) 
+{
+    struct tm date = malloc(sizeof(struct tm));
+    time_t unix_time = time(NULL);
+    date = *localtime(&unix_time);
+    date.tm_year += 1900; 
+    date.tm_mon += 1; 
+
+    return date;
+
 }

@@ -28,7 +28,7 @@ typedef struct CommandFlags
     char *link;
     char *title;
     char *output_path;
-    time_t timestamp;
+    struct tm timestamp;
 } command_flags_t;
 
 /*
