@@ -31,12 +31,6 @@ typedef struct CommandFlags
     struct tm *timestamp;
 } command_flags_t;
 
-/*
-typedef struct {
-    char *year
-} timestamp_t
-*/
-
 bool parseFlags(int argc, char **argv, command_flags_t *flags);
 void destroyFlags(command_flags_t *flags);
 command_flags_t *createFlags(void);

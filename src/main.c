@@ -23,7 +23,6 @@ int main(int argc, char** argv)
         }
     }
 
-    // set up default flag
     command_flags_t *flags = createFlags();
     if (!flags) {
         fprintf(stderr, "failed to createFlags()");

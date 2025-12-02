@@ -74,7 +74,7 @@ bool handleFlagFile(command_flags_t *flags)
 
         /* 
          * not printing anything new, 
-         * don't do anything for now except copy existing date 
+         * don't do anything for now except copy existing data
          */
         } else {
             fputs(buffer, tmp_file);
@@ -87,6 +87,7 @@ bool handleFlagFile(command_flags_t *flags)
     fclose(sourceFile);
     sourceFile = NULL;
     
+    /* TODO: check dst permissions & look into issues with using rename() */
     if(rename(tmp_file_path, flags->output_path)) {
         fprintf(stderr, "failed to write %s to output_path: %s\n", 
                 tmp_file_path, flags->output_path
