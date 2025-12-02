@@ -28,8 +28,8 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
             char next[next_len];
             strcpy(next, argv[i + 1]);
             char next_upper[next_len];
-            for (int j = 0; j <= next_len; j ++) {
-                next_upper[j] = toupper(next[j]);
+            for (int j = 0; j < next_len; j ++) {
+                next_upper[j] = toupper((unsigned char)next[j]);
             }
 
 
@@ -37,17 +37,18 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                 // -P == Set filepath
                 case 'P':
                     printf("\ndebug: found -P\n"); // debug
-                    flags->output_path = (char*)realloc(flags->output_path, 
+                    char *tmp = realloc(flags->output_path, 
                         sizeof(char) * next_len
                     );
-                    if (!flags->output_path) {
+                    if (!tmp) {
                         fprintf(stderr, 
                             "wasn't able to realloc flags->output_path for: %s\n", 
-                            argv[i + 1]);
+                            next);
                         return false;
                     }
+                    flags->output_path = tmp;
 
-                    strcpy(flags->output_path, argv[i + 1]);
+                    strcpy(flags->output_path, next);
                     break;
 
                 // -L == Set link to save (can only save one)
@@ -56,9 +57,11 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
 
                     if (flags->link) {
                         printf("-L already assigned\n");
+                        free(flags->link);
+                        flags->link = NULL;
                     }
 
-                    flags->link = (char*)malloc(sizeof(char) * next_len);
+                    flags->link = malloc(sizeof(char) * next_len);
                     if (!flags->link) {
                         fprintf(stderr, "couldn't malloc flags->link for: %s\n", argv[i + 1]);
                         return false;
@@ -72,9 +75,11 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                     printf("\ndebug: found -T\n"); // debug
                     if (flags->title) {
                         printf("-L already assigned\n");
+                        free(flags->title);
+                        flags->title = NULL;
                     }
 
-                    flags->title = (char*)malloc(sizeof(char) * next_len);
+                    flags->title = malloc(sizeof(char) * next_len);
                     if (!flags->title) {
                         fprintf(stderr, "couldn't malloc flags->title for: %s\n", argv[i + 1]);
                         return false;
@@ -91,13 +96,20 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                         printf("debug: found LOW priority\n");
                         flags->rank = 0;
                     }
-                    if (strcmp(next_upper, "MID") == 0) {
-                        printf("debug: found MID priority\n");
+                    if (strcmp(next_upper, "MED") == 0) {
+                        printf("debug: found MED priority\n");
                         flags->rank = 1;
                     }
                     if (strcmp(next_upper, "HIGH") == 0) {
                         printf("debug: found HIGH priority\n");
                         flags->rank = 2;
+                    }
+                    else {
+                        fprintf(stderr, "unsupported rank: %s\n", next_upper);
+                        printf("valid ranks: LOW, MED, HIGH\n");
+                        printf("default rank if not set: LOW\n");
+                        helpMenu();
+                        return false;
                     }
 
                     break;
@@ -122,7 +134,7 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
 
 command_flags_t *createFlags(void)
 {
-    command_flags_t *flags = (command_flags_t*)malloc(sizeof(command_flags_t));
+    command_flags_t *flags = malloc(sizeof(command_flags_t));
     if (!flags) {
         return NULL;
     }
@@ -134,7 +146,7 @@ command_flags_t *createFlags(void)
         .type = LINK,
         .link = NULL,
         .title = NULL,
-        .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
+        .output_path = malloc(sizeof(char) * strlen(default_path) + 1),
         .timestamp = createTimeStamp(),
         .show_timestamp = false,
     };
@@ -182,15 +194,15 @@ void destroyFlags(command_flags_t *flags)
 
 static struct tm *createTimeStamp(void) 
 {
-    struct tm *date = (struct tm *)malloc(sizeof(struct tm));
+    struct tm *date = malloc(sizeof(struct tm));
     if (!date) {
         return NULL;
     }
 
     time_t unix_time = time(NULL);
     *date = *localtime(&unix_time);
-    date->tm_year += 1900; 
-    date->tm_mon += 1; 
+    date->tm_year; 
+    date->tm_mon; 
 
     return date;
 

@@ -42,8 +42,8 @@ bool handleFlagFile(command_flags_t *flags)
 
     char date_header[HEADER_SIZE];
     snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
-             flags->timestamp->tm_year, 
-             flags->timestamp->tm_mon, 
+             flags->timestamp->tm_year + 1900, 
+             flags->timestamp->tm_mon + 1, 
              flags->timestamp->tm_mday
     );
 
@@ -124,8 +124,8 @@ bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file)
             const int ts_len = 20;
             char ts[ts_len];
             snprintf(ts, ts_len, "%04d-%02d-%02dT%2d:%2d:%2d",
-                     flags->timestamp->tm_year, 
-                     flags->timestamp->tm_mon, 
+                     flags->timestamp->tm_year + 1900, 
+                     flags->timestamp->tm_mon + 1, 
                      flags->timestamp->tm_mday,
                      flags->timestamp->tm_hour,
                      flags->timestamp->tm_min,
