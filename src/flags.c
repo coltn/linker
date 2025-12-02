@@ -201,8 +201,6 @@ static struct tm *createTimeStamp(void)
 
     time_t unix_time = time(NULL);
     *date = *localtime(&unix_time);
-    date->tm_year; 
-    date->tm_mon; 
 
     return date;
 
