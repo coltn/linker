@@ -13,6 +13,7 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                 /* -S == use timestamp in entry */
                 case 'S':
                     printf("debug: found flag -S\n");
+                    flags->show_timestamp = true;
                     continue;
             }
 
@@ -22,6 +23,7 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                 helpMenu();
                 return false;
             }
+
             int next_len = strlen(argv[i + 1]) + 1;
             char next[next_len];
             strcpy(next, argv[i + 1]);
@@ -134,6 +136,7 @@ command_flags_t *createFlags(void)
         .title = NULL,
         .output_path = (char*)malloc(sizeof(char) * strlen(default_path) + 1),
         .timestamp = createTimeStamp(),
+        .show_timestamp = false,
     };
 
     if (!flags->output_path || !flags->timestamp) {

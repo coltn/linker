@@ -23,12 +23,13 @@ typedef enum LinkImportance
 
 typedef struct CommandFlags
 {
-    link_importance_t rank;
-    entry_type_t type;
     char *link;
     char *title;
     char *output_path;
     struct tm *timestamp;
+    link_importance_t rank;
+    entry_type_t type;
+    bool show_timestamp;
 } command_flags_t;
 
 bool parseFlags(int argc, char **argv, command_flags_t *flags);

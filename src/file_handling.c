@@ -117,8 +117,38 @@ bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file)
         fputs("(", md_file);
         fputs(flags->link, md_file);
         fputs(")", md_file);
-        fputs("\n", md_file);
 
+        if (flags->show_timestamp) {
+            fputs(" | ", md_file);
+            
+            const int ts_len = 20;
+            char ts[ts_len];
+            snprintf(ts, ts_len, "%04d-%02d-%02dT%2d:%2d:%2d",
+                     flags->timestamp->tm_year, 
+                     flags->timestamp->tm_mon, 
+                     flags->timestamp->tm_mday,
+                     flags->timestamp->tm_hour,
+                     flags->timestamp->tm_min,
+                     flags->timestamp->tm_sec
+            );
+            fputs(ts, md_file);
+        }
+
+        fputs(" | priority: ", md_file);
+        switch (flags->rank) {
+            case MED:
+                fputs("MED", md_file);
+                break;
+            case HIGH:
+                fputs("HIGH", md_file);
+                break;
+            default:
+                fputs("LOW", md_file);
+        }
+
+
+        /* end with new line to complete the entry */
+        fputs("\n", md_file);
         return true;
 
     }
