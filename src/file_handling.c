@@ -4,13 +4,16 @@
 
 bool writeFlagFile(command_flags_t *flags) 
 {
-    FILE *mdFile = fopen(flags->output_path, "a");
+    FILE *mdFile = fopen(flags->output_path, "w");
     if (!mdFile) {
         fprintf(stderr, "could not open file at %s\n", flags->output_path);
         return false;
     }
 
-    writeLinkToOpenFile(" - ", flags, mdFile);
+    fputs("# Recents\n", mdFile);
+    fputs("\n", mdFile);
+    fputs("---\n", mdFile);
+    fputs("# By Date\n", mdFile);
 
     fclose(mdFile);
 
@@ -24,9 +27,20 @@ bool handleFlagFile(command_flags_t *flags)
      * handleFlagFile() is to handle finding date markdown header, and writing under currect date
     */
 
-    FILE *sourceFile = fopen(flags->output_path, "r");
+    FILE *sourceFile = NULL;
+    sourceFile = fopen(flags->output_path, "r");
     if (!sourceFile) {
-        return writeFlagFile(flags);
+        if(!writeFlagFile(flags)) {
+            fprintf(stderr, "could not create a new file at path");
+            return false;
+        } else {
+            /* retry opening file again now that it has been created */
+            sourceFile = fopen(flags->output_path, "r");
+            if (!sourceFile) {
+            fprintf(stderr, "could not read from new file that was created at path");
+            return false;
+            }
+        }
     }
 
     const char *tmp_file_path = ".tmpfile";
