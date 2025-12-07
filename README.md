@@ -49,6 +49,13 @@ Here is an example of a script you could use:
 zenity --entry --title="$(wl-paste)" --text="Confirm a title for your link" | xargs -I % linker -P ~/data/test/bookmarks.md -L "$(wl-paste)" -T "%" -S
 ```
 
+Search through by date with:
+```
+ > grep -i 'From: 2025-12' tests/debug.md
+ 1. [music](music.coltn.io) | From: 2025-12-07T10:57:30 | priority: LOW
+ - [music](music.coltn.io) | From: 2025-12-07T10:57:30 | priority: LOW
+```
+
 
 
 # Examples

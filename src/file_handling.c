@@ -1,6 +1,9 @@
 #include "file_handling.h"
 
+bool writeDatedLinkToOpenFile(FILE *sourceFile, FILE *tmp_file, command_flags_t *flags);
+
 #define HEADER_SIZE 40
+const char *bydate_header = "# By Date\n";
 
 bool writeFlagFile(command_flags_t *flags) 
 {
@@ -13,7 +16,7 @@ bool writeFlagFile(command_flags_t *flags)
     fputs("# Recents\n", mdFile);
     fputs("\n", mdFile);
     fputs("---\n", mdFile);
-    fputs("# By Date\n", mdFile);
+    fputs(bydate_header, mdFile);
 
     fclose(mdFile);
 
@@ -52,48 +55,10 @@ bool handleFlagFile(command_flags_t *flags)
 
     writeRecentLinkToOpenFile(sourceFile, tmp_file, flags);
 
-    const char *bydate_header = "# By Date\n";
 
-    char date_header[HEADER_SIZE];
-    snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
-             flags->timestamp->tm_year + 1900, 
-             flags->timestamp->tm_mon + 1, 
-             flags->timestamp->tm_mday
-    );
-
-
-    // printf("debug: made it\n");
-
-    const int BUF_SIZE= 100;
-    char buffer[BUF_SIZE];
-
-
-    while (fgets(buffer, sizeof(buffer), sourceFile)) {
-
-        if (strcmp(buffer, bydate_header) == 0) { 
-            fputs(buffer, tmp_file);
-            fgets(buffer, sizeof(buffer), sourceFile);
-            if (strcmp(buffer, date_header) == 0) {
-                fprintf(stderr, "\ndebug: current day found header!!\n");
-                fputs(buffer, tmp_file);
-                writeLinkToOpenFile(" - ", flags, tmp_file);
-            } else {
-                fprintf(stderr, "\ndebug: creating a new date header!!\n");
-                fputs(date_header, tmp_file);
-                writeLinkToOpenFile(" - ", flags, tmp_file);
-
-                /* print the current buffer; should contain a previous date header */
-                fputs(buffer, tmp_file);
-            }
-
-        /* 
-         * not printing anything new, 
-         * don't do anything for now except copy existing data
-         */
-        } else {
-            fputs(buffer, tmp_file);
-        }
-
+    if (!writeDatedLinkToOpenFile(sourceFile, tmp_file, flags)) {
+        fprintf(stderr, "could not write link under dated header");
+        return false;
     }
 
     fclose(tmp_file);
@@ -133,7 +98,7 @@ bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file)
         fputs(")", md_file);
 
         if (flags->show_timestamp) {
-            fputs(" | ", md_file);
+            fputs(" | From: ", md_file);
             
             const int ts_len = 20;
             char ts[ts_len];
@@ -222,3 +187,54 @@ void writeRecentLinkToOpenFile(FILE *src, FILE *dst, command_flags_t *flags)
     }
 }
 
+bool writeDatedLinkToOpenFile(FILE *sourceFile, FILE *tmp_file, command_flags_t *flags)
+{
+    char date_header[HEADER_SIZE];
+    snprintf(date_header, HEADER_SIZE, "## %04d-%02d-%02d\n", 
+             flags->timestamp->tm_year + 1900, 
+             flags->timestamp->tm_mon + 1, 
+             flags->timestamp->tm_mday
+    );
+
+
+    // printf("debug: made it\n");
+
+    const int BUF_SIZE= 100;
+    char buffer[BUF_SIZE];
+
+
+    while (fgets(buffer, sizeof(buffer), sourceFile)) {
+        printf("Debug B1: buffer contains %s\n", buffer);
+
+        if (strcmp(buffer, bydate_header) == 0) { 
+            fputs(buffer, tmp_file);
+            fgets(buffer, sizeof(buffer), sourceFile);
+            printf("Debug B2: buffer contains %s\n", buffer);
+            if (strcmp(buffer, date_header) == 0) {
+                fprintf(stderr, "\ndebug: current day found header!!\n");
+                fputs(buffer, tmp_file);
+                writeLinkToOpenFile(" - ", flags, tmp_file);
+            } else {
+                fprintf(stderr, "\ndebug: creating a new date header!!\n");
+                fputs(date_header, tmp_file);
+                writeLinkToOpenFile(" - ", flags, tmp_file);
+
+                /* 
+                 * print the current buffer; 
+                 * should contain a previous date header, unless @ EOF 
+                 */
+                if (strcmp(buffer, bydate_header) != 0 ) fputs(buffer, tmp_file);
+            }
+
+        /* 
+         * not printing anything new, 
+         * don't do anything for now except copy existing data
+         */
+        } else {
+            fputs(buffer, tmp_file);
+        }
+
+    }
+
+    return true;
+}
