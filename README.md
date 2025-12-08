@@ -2,24 +2,50 @@
 #### Video Demo:  <URL HERE>
 #### Description:
 
-CLI application written in C for quickly book marking / saving links or thoughts.
-Using flags and simple bash scripts to automate the process, and hook into key bindings for seamless quick saving of links or articles.
-Create a homepage that can be used in your web browser.
-This 'homepage' is in the format of a markdown file. Which will keep your most recently saved links at the top.
-Then have each article/link under a date header.
-Each line containing a link should have the ability to contain information like a title, timestamp, ranking/priority and the link itself.
-This way you can `grep` or use other tools to look through your collection later.
-The philosophy behind this program is that it should be pluggable, and able to be used with other unix tools.
-It should be desktop environment agnostic, as such most automated work flows would be built using scripts.
+`linker` is a lightweight, Unix-style command-line application written in C that helps you quickly store, organize, and revisit bookmarks or short notes. Rather than relying on a browser extension, online service, or proprietary sync platform, `linker` gives you full control over your stored links by writing entries directly into a human-readable Markdown file.
+
+The core philosophy behind the project is simplicity and interoperability. `linker` is intentionally designed to be:
+
+- Fast: one command or one keybind and the link is saved  
+- Script-friendly: works seamlessly with shell scripts, pipes, and CLI utilities  
+- Environment-agnostic: use it with any workflow  
+- Future-proof: your data is plain Markdown  
+
+Unlike browser-based bookmark managers, `linker` integrates into your desktop workflow, making saving something as natural as pressing a hotkey.
+
+Use with a static site generator to use the bookmarks file as your browsers homepage.
+
+##### Features
+
+- Save links or text entries with optional metadata (title, priority, timestamp)
+- Automatically maintain a Markdown file structured into:
+  - A Recents section (most recent first)
+  - Date-organized history
+- Creates file automatically if it doesn’t exist
+- Priority ranking system: `LOW`, `MED`, `HIGH`
+- Fully scriptable, terminal forward application
+- Searchable with `grep`, `fzf`, `ripgrep`,
 
 #### Dependencies 
 
-All of these are optional.. The program can be used standalone.
-But these dependencies are used with scripting for a more functional program.
-- a shell of some kind (bash, zsh, etc)
-- clipboard (cliphist, wl-copy)
-- zenity (for prompts / gui)
-- a way to map keybinds (built into most compositors/wm)
+
+No dependencies are required for basic use.
+
+Optional tools for workflow integration:
+
+| Purpose | Tool examples |
+|---------|--------------|
+| Clipboard access | `wl-copy`, `cliphist`, `xclip`, `pbcopy` |
+| GUI prompts | `zenity` |
+| Clipboard aware save scripts | `wl-paste`, `xclip -o` |
+| Hotkey integration | WM-dependent (Hyprland, Niri, Sway, i3, etc.) |
+
+
+#### Building
+
+`gcc` is required for using the `Makefile`.
+Run `make`, and the binary `./bin/linker` will be created.
+No other build dependencies required.
 
 
 #### Usage
@@ -49,13 +75,79 @@ Here is an example of a script you could use:
 zenity --entry --title="$(wl-paste)" --text="Confirm a title for your link" | xargs -I % linker -P ~/data/test/bookmarks.md -L "$(wl-paste)" -T "%" -S
 ```
 
-Search through by date with:
+If you run `linker` with a new file that doesn't exist but is a valid path (like: `./bin/linker -S -P path/to/newfile.md -L google.ca`) the program will create a new mark down file, with headers for `# Recents` and `By Date`.
+In the future, if you use the same file/path the `linker` will edit the existing file correctly.
+
+
+Since everything is stored in plain text markdown, search through by your usual unix tools:
 ```
  > grep -i 'From: 2025-12' tests/debug.md
  1. [music](music.coltn.io) | From: 2025-12-07T10:57:30 | priority: LOW
  - [music](music.coltn.io) | From: 2025-12-07T10:57:30 | priority: LOW
 ```
+Interactive search:
+```
+fzf < ~/data/bookmarks.md
+```
 
+Interactive searching script, that opens the selected URL in your browser and copys the link to your clipboard:
+```sh
+#!/usr/bin/env bash
+
+FILE="$1"
+
+if [[ -z "$FILE" || ! -f "$FILE" ]]; then
+    echo "Usage: $0 <markdown file>"
+    exit 1
+fi
+
+# Extract URLs from markdown
+# Matches:
+# - (http...)
+# - [text](link)
+# - <http...>
+# - plain https or http
+URLS=$(grep -oE '\((https?://[^)]+)\)|<https?://[^>]+>|https?://[^ )"]+' "$FILE" | \
+       sed -E 's/[<(]?(https?:\/\/[^)>]+)[>)]?/\1/' | sort -u)
+
+if [[ -z "$URLS" ]]; then
+    echo "No URLs found."
+    exit 0
+fi
+
+# Use fzf to select one
+SELECTED=$(echo "$URLS" | fzf --prompt="Select a link: ")
+
+if [[ -z "$SELECTED" ]]; then
+    echo "No selection made."
+    exit 0
+fi
+
+# Copy to clipboard
+if command -v wl-copy >/dev/null 2>&1; then
+    echo -n "$SELECTED" | wl-copy
+elif command -v xclip >/dev/null 2>&1; then
+    echo -n "$SELECTED" | xclip -selection clipboard
+fi
+
+# Open with default browser
+xdg-open "$SELECTED" >/dev/null 2>&1 &
+
+echo "Opened and copied: $SELECTED"
+```
+
+
+Examples of key binding in different window managers:
+```
+/* Niri */
+Super+S hotkey-overlay-title="Save link in clipboard: linker" { spawn-sh "/path/to/script"; }
+
+/* Hyprland */
+bind = $mainMod, S, exec, sh /path/to/script
+
+/* Sway */
+bindsym $mod+S exec /path/to/script
+```
 
 
 # Examples
