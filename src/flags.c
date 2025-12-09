@@ -12,7 +12,6 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
             switch (argv[i][1]) {
                 /* -S == use timestamp in entry */
                 case 'S':
-                    printf("debug: found flag -S\n");
                     flags->show_timestamp = true;
                     continue;
             }
@@ -36,7 +35,6 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
             switch (argv[i][1]) {
                 // -P == Set filepath
                 case 'P':
-                    printf("\ndebug: found -P\n"); // debug
                     char *tmp = realloc(flags->output_path, 
                         sizeof(char) * next_len
                     );
@@ -53,7 +51,6 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
 
                 // -L == Set link to save (can only save one)
                 case 'L':
-                    printf("\ndebug: found -L\n"); // debug
 
                     if (flags->link) {
                         printf("-L already assigned\n");
@@ -72,7 +69,6 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
 
                 /* -- -T == Set title -- */
                 case 'T':
-                    printf("\ndebug: found -T\n"); // debug
                     if (flags->title) {
                         printf("-L already assigned\n");
                         free(flags->title);
@@ -93,15 +89,12 @@ bool parseFlags(int argc, char **argv, command_flags_t *flags)
                 case 'R':
 
                     if (strcmp(next_upper, "LOW") == 0) {
-                        printf("debug: found LOW priority\n");
                         flags->rank = 0;
                     }
                     if (strcmp(next_upper, "MED") == 0) {
-                        printf("debug: found MED priority\n");
                         flags->rank = 1;
                     }
                     if (strcmp(next_upper, "HIGH") == 0) {
-                        printf("debug: found HIGH priority\n");
                         flags->rank = 2;
                     }
                     else {
@@ -166,25 +159,21 @@ command_flags_t *createFlags(void)
 void destroyFlags(command_flags_t *flags)
 {
     if (flags->output_path) {
-        fprintf(stderr, "debug: destroyFlags() flags->output_path\n");
         free(flags->output_path);
         flags->output_path = NULL;
     }
 
     if (flags->link) {
-        fprintf(stderr, "debug: destroyFlags() flags->link\n");
         free(flags->link);
         flags->link = NULL;
     }
 
     if (flags->title) {
-       fprintf(stderr, "debug: destroyFlags() flags->title\n");
         free(flags->title);
         flags->title = NULL;
     }
 
     if (flags->timestamp) {
-       fprintf(stderr, "debug: destroyFlags() flags->timestamp\n");
         free(flags->timestamp);
         flags->timestamp = NULL;
     }

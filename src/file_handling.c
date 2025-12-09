@@ -138,7 +138,6 @@ bool writeLinkToOpenFile(char *prefix, command_flags_t *flags, FILE *md_file)
 
 void writeRecentLinkToOpenFile(FILE *src, FILE *dst, command_flags_t *flags)
 {
-    printf("debug: printing under ' # Recents '\n");
     const int NUM_RECENTS = 3; /* make a flag later */
     int PREFIX_LEN = 6; /* TODO: change magic number to account for longer digits */
     const char *recent_header = "# Recents\n";
@@ -177,7 +176,6 @@ void writeRecentLinkToOpenFile(FILE *src, FILE *dst, command_flags_t *flags)
         }
         
         if ((i ++) < NUM_RECENTS) {
-            printf("debug: prefix = %s\n", prefix);
             snprintf(prefix, PREFIX_LEN, " %i. ", i);
             for (int j = 0; j < PREFIX_LEN - 1; j ++) {
                 buffer[j] = prefix[j];
@@ -197,25 +195,22 @@ bool writeDatedLinkToOpenFile(FILE *sourceFile, FILE *tmp_file, command_flags_t 
     );
 
 
-    // printf("debug: made it\n");
 
     const int BUF_SIZE= 100;
     char buffer[BUF_SIZE];
 
 
     while (fgets(buffer, sizeof(buffer), sourceFile)) {
-        printf("Debug B1: buffer contains %s\n", buffer);
+        // printf("Debug B1: buffer contains %s\n", buffer);
 
         if (strcmp(buffer, bydate_header) == 0) { 
             fputs(buffer, tmp_file);
             fgets(buffer, sizeof(buffer), sourceFile);
-            printf("Debug B2: buffer contains %s\n", buffer);
+            // printf("Debug B2: buffer contains %s\n", buffer);
             if (strcmp(buffer, date_header) == 0) {
-                fprintf(stderr, "\ndebug: current day found header!!\n");
                 fputs(buffer, tmp_file);
                 writeLinkToOpenFile(" - ", flags, tmp_file);
             } else {
-                fprintf(stderr, "\ndebug: creating a new date header!!\n");
                 fputs(date_header, tmp_file);
                 writeLinkToOpenFile(" - ", flags, tmp_file);
 
