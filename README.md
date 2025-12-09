@@ -1,5 +1,5 @@
 # linker
-#### Video Demo: https://youtu.be/R8cUy6MiulA
+#### Video Demo: https://youtu.be/9Z9pgei82D0
 #### Description:
 
 `linker` is a lightweight, Unix-style command-line application written in C that helps you quickly store, organize, and revisit bookmarks or short notes. Rather than relying on a browser extension, online service, or proprietary sync platform, `linker` gives you full control over your stored links by writing entries directly into a human-readable Markdown file.
