@@ -201,12 +201,19 @@ bool writeDatedLinkToOpenFile(FILE *sourceFile, FILE *tmp_file, command_flags_t 
 
 
     while (fgets(buffer, sizeof(buffer), sourceFile)) {
-        // printf("Debug B1: buffer contains %s\n", buffer);
+        
+        #ifdef DEBUG
+            printf("Debug B1: buffer contains %s\n", buffer);
+        #endif
 
         if (strcmp(buffer, bydate_header) == 0) { 
             fputs(buffer, tmp_file);
             fgets(buffer, sizeof(buffer), sourceFile);
-            // printf("Debug B2: buffer contains %s\n", buffer);
+
+            #ifdef DEBUG
+                printf("Debug B2: buffer contains %s\n", buffer);
+            #endif
+
             if (strcmp(buffer, date_header) == 0) {
                 fputs(buffer, tmp_file);
                 writeLinkToOpenFile(" - ", flags, tmp_file);
